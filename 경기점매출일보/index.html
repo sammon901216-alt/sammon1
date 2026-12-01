@@ -82,6 +82,7 @@ textarea{resize:vertical;min-height:70px}
 .staff-list{display:flex;flex-direction:column;gap:8px}
 .staff-row{display:grid;grid-template-columns:1fr 80px 1fr;gap:6px;align-items:center;background:#faf7f2;border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px}
 .staff-row.pt-row{grid-template-columns:1fr 60px 70px 70px 80px}
+.staff-row.day-row{grid-template-columns:1fr 60px 1fr 30px}
 .staff-row input[type=text],.staff-row input[type=number]{padding:7px 10px;font-size:15px}
 .staff-row select{padding:7px 6px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;color:var(--text);-webkit-appearance:none;appearance:none;text-align:center}
 .remove-btn{background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:4px;line-height:1;justify-self:end}
@@ -272,6 +273,23 @@ textarea{resize:vertical;min-height:70px}
   border:none;border-radius:var(--radius);font-size:.75rem;cursor:pointer;
 }
 
+.scan-btn{display:block;width:100%;padding:11px;margin:0 0 14px;background:#fff;color:var(--accent);border:1.5px dashed var(--accent);border-radius:var(--radius);font-family:var(--font-sans);font-size:.88rem;font-weight:500;cursor:pointer}
+.scan-btn:active{background:#f3ece0}
+.pos-ref{font-size:.74rem;background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius);padding:8px 10px;margin:0 0 10px;line-height:1.6;color:#8a5a00}
+.scan-modal{display:none;position:fixed;inset:0;background:rgba(42,32,21,.55);z-index:450;align-items:flex-end;justify-content:center}
+.scan-modal.show{display:flex}
+.scan-sheet{background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:18px 16px calc(18px + var(--sab))}
+.scan-sheet h3{font-family:var(--font-serif);font-size:1rem;color:var(--accent);margin-bottom:4px}
+.scan-sub{font-size:.74rem;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.scan-row{border:1px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px;background:#faf7f2}
+.scan-row .sr-top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;margin-bottom:6px;gap:6px}
+.scan-row select,.scan-row input{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:15px;background:#fff;font-family:var(--font-sans)}
+.scan-row input[type=number]{text-align:right}
+.scan-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.scan-lab{font-size:.7rem;color:var(--muted);margin:4px 0 2px}
+.scan-badge{font-size:.66rem;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.sb-high{background:#e1f2e1;color:#2e6b2e}.sb-medium{background:#fff3cd;color:#8a6d00}.sb-low{background:#fde0dc;color:#a12a1a}
+.scan-note{font-size:.72rem;color:#b85c00;margin-top:4px;line-height:1.5}
 .hidden{display:none !important}
 .mt-8{margin-top:8px}.mt-12{margin-top:12px}
 </style>
@@ -281,6 +299,8 @@ textarea{resize:vertical;min-height:70px}
 <div class="offline-bar" id="offlineBar">📡 오프라인 상태입니다.</div>
 <div class="loading-overlay" id="loading"><div class="spinner"></div><div class="loading-text" id="loadingText">잠시만 기다려 주세요…</div></div>
 <div class="toast" id="toast"></div>
+<input type="file" id="scanFile" accept="image/*" multiple class="hidden" onchange="onScanFiles(this)">
+<div class="scan-modal" id="scanModal"><div class="scan-sheet" id="scanSheet"></div></div>
 
 <!-- 설치 모달 -->
 <div class="install-modal" id="installModal" onclick="closeInstallModal(event)">
@@ -377,6 +397,7 @@ textarea{resize:vertical;min-height:70px}
   <div class="card">
     <div class="card-header">📈 매출 현황</div>
     <div class="card-body">
+      <button type="button" class="scan-btn" onclick="openScan('sales')">📷 POS 마감정산서 사진으로 입력 (총매출·할인)</button>
       <div class="sub-title">💳 총매출 (결제수단별)</div>
       <div class="vendor-grid">
         <div class="form-group"><label>카드매출 금액</label><div class="unit-wrap"><input type="number" id="cardAmt" placeholder="0" inputmode="numeric" oninput="calcNetSales()"><span class="unit">원</span></div></div>
@@ -391,6 +412,7 @@ textarea{resize:vertical;min-height:70px}
         <div class="form-group"><label>상품권매출 건수</label><div class="unit-wrap"><input type="number" id="giftCnt" placeholder="0" inputmode="numeric"><span class="unit">건</span></div></div>
       </div>
       <input type="hidden" id="totalSales">
+      <div id="posRef" class="pos-ref hidden"></div>
       <div class="disc-total-row"><span>총매출 합계</span><span id="totalSalesDisplay">0원</span></div>
       <div class="sub-title">🏷 할인 내역</div>
       <div class="vendor-grid">
@@ -409,6 +431,7 @@ textarea{resize:vertical;min-height:70px}
 
   <div class="card">
     <div class="card-header">🚚 발주 입고액</div>
+    <div style="padding:14px 16px 0"><button type="button" class="scan-btn" style="margin:0" onclick="openScan('purchase')">📷 거래명세표 사진으로 입력</button></div>
     <div class="card-body">
       <div class="sub-title">🐟 수산&amp;냉동</div>
       <div class="vendor-grid">
@@ -689,14 +712,17 @@ function addStaffRow(name,role,status){
   row.className='staff-row';
   row.id='staffRow-'+id;
   var statusOptions=['1(근무)','H(반차)','0(휴무)','HY(반차연차)','Y(연차)','훈련'];
-  var roleOptions=['FOH','BOH','PT'];
+  var roleOptions=['FOH','BOH','PT','일당'];
   var isPT=(role==='PT');
+  var isDay=(role==='일당');
   row.innerHTML=
     '<input type="text" placeholder="이름" value="'+(name||'')+'" class="staff-name">'+
     '<select class="staff-role" onchange="onRoleChange(this,'+id+')">'+
       roleOptions.map(function(r){return '<option value="'+r+'"'+(r===(role||'FOH')?' selected':'')+'>'+r+'</option>';}).join('')+
     '</select>'+
-    (!isPT?
+    (isDay?
+      '<div style="display:flex;flex-direction:column;gap:2px"><div class="pt-label">일당·파출 금액(원)</div><input type="number" class="staff-wage" placeholder="예: 130000" inputmode="numeric" style="padding:5px 8px;font-size:13px"></div>'
+    :!isPT?
       '<select class="staff-status">'+
         statusOptions.map(function(s){return '<option value="'+s+'"'+(s===(status||'1(근무)')?' selected':'')+'>'+s+'</option>';}).join('')+
       '</select>'
@@ -707,6 +733,7 @@ function addStaffRow(name,role,status){
     )+
     '<button class="remove-btn" onclick="removeStaffRow('+id+')">✕</button>';
   if(isPT)row.classList.add('pt-row');
+  if(isDay)row.classList.add('day-row');
   document.getElementById('staffList').appendChild(row);
 }
 function onRoleChange(sel,id){
@@ -729,7 +756,10 @@ function getStaffData(){
     var name=row.querySelector('.staff-name').value.trim();
     var role=row.querySelector('.staff-role').value;
     if(!name)return;
-    if(role==='PT'){
+    if(role==='일당'){
+      var amt=Number(row.querySelector('.staff-wage')?row.querySelector('.staff-wage').value:0)||0;
+      result.push({name:name,role:'일당',status:'일당',wage:amt,hours:1,pay:amt});
+    }else if(role==='PT'){
       var w=Number(row.querySelector('.staff-wage')?row.querySelector('.staff-wage').value:0)||0;
       var h=Number(row.querySelector('.staff-hours')?row.querySelector('.staff-hours').value:0)||0;
       result.push({name:name,role:'PT',status:'PT',wage:w,hours:h,pay:w*h});
@@ -851,7 +881,7 @@ function renderStep2(){
   var sEl=document.getElementById('chk-staff');
   if(d.staffList&&d.staffList.length>0){
     sEl.innerHTML=d.staffList.map(function(s){
-      return '<div class="staff-check-item"><span>'+s.name+'</span><span style="color:var(--accent2)">'+s.role+' · '+(s.role==='PT'?s.hours+'시간 / ₩'+s.pay.toLocaleString():s.status)+'</span></div>';
+      return '<div class="staff-check-item"><span>'+s.name+'</span><span style="color:var(--accent2)">'+s.role+' · '+(s.role==='PT'?s.hours+'시간 / ₩'+s.pay.toLocaleString():s.role==='일당'?'₩'+(s.pay||0).toLocaleString():s.status)+'</span></div>';
     }).join('');
   }else{
     sEl.innerHTML='<div style="font-size:.8rem;color:var(--muted)">입력된 근무자 없음</div>';
@@ -1010,7 +1040,8 @@ function renderCapYoy(res){
 function renderCapStaff(staffData,branch,entryDate){
   var working=staffData?staffData.filter(function(s){return s.status==='1(근무)'||s.status==='H(반차)'||s.status==='HY(반차연차)';}) : [];
   var pt=staffData?staffData.filter(function(s){return s.role==='PT';}) : [];
-  if(working.length===0&&pt.length===0){document.getElementById('capStaffSection').style.display='none';return;}
+  var dayw=staffData?staffData.filter(function(s){return s.role==='일당';}) : [];
+  if(working.length===0&&pt.length===0&&dayw.length===0){document.getElementById('capStaffSection').style.display='none';return;}
   var parts=String(entryDate).split('-');
   var dateLabel=parts[0].slice(2)+'년'+parts[1]+'월'+parts[2]+'일';
   document.getElementById('capStaffTitle').textContent='['+branch+' '+dateLabel+' 근무자보고]';
@@ -1021,6 +1052,7 @@ function renderCapStaff(staffData,branch,entryDate){
   if(foh.length>0)html+='<div><b>FOH</b> : '+fmt(foh)+'</div>';
   if(boh.length>0)html+='<div><b>BOH</b> : '+fmt(boh)+'</div>';
   if(pt.length>0)html+='<div><b>PT</b> : '+pt.map(function(s){return s.name;}).join(', ')+'</div>';
+  if(dayw.length>0)html+='<div><b>일당·파출</b> : '+dayw.map(function(s){return s.name;}).join(', ')+'</div>';
   document.getElementById('capStaffBody').innerHTML=html;
   document.getElementById('capStaffSection').style.display='block';
   fitCapture();
@@ -1245,6 +1277,11 @@ function restoreStaffList(staffList) {
   }
   staffList.forEach(function(s) {
     addStaffRow(s.name, s.role, s.status);
+    if (s.role === '일당') {
+      var rowD = document.getElementById('staffRow-' + staffRowCount);
+      var wd = rowD ? rowD.querySelector('.staff-wage') : null;
+      if (wd) wd.value = s.wage || s.pay || '';
+    }
     if (s.role === 'PT') {
       var id = staffRowCount;
       var row = document.getElementById('staffRow-' + id);
@@ -1289,7 +1326,7 @@ function goStep(n){
 function resetApp(){
   state={recordId:null,branch:'',userName:'',entryDate:'',accumulated:null,todayData:null,touchTimer:null};
   ['totalSales','userName'].concat(SALES_IDS,DISCOUNTS.map(function(x){return x[1];}),VENDOR_KEYS).forEach(function(id){document.getElementById(id).value='';});
-  document.getElementById('netSalesDisplay').textContent='0원';
+  document.getElementById('netSalesDisplay').textContent='0원';var pr=document.getElementById('posRef');if(pr)pr.classList.add('hidden');
   document.getElementById('discTotalDisplay').textContent='0원';
   document.getElementById('totalSalesDisplay').textContent='0원';
   document.getElementById('noteInput').value='';
@@ -1301,6 +1338,122 @@ function resetApp(){
   document.getElementById('entryDate').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
   applyFixedBranch();
   goStep(1);
+}
+
+
+// ── 사진으로 입력 (거래명세표 / POS 마감정산서) ───────────────
+var VENDOR_HINTS={marinFood:'마린푸드 (수산물·냉동수산물, 서울 동작구)',marinCo:'주식회사 마린 (경기 하남시)',skyDist:'(주)스카이유통 (공산)',suHyeon:'(주)수현물산 (참치, 김포)',chilsung:'롯데칠성음료',ilo:'일오종합주류(유) (주류, 공병 보증금 있음)',cookingOil:'에이스상사 (식용유·폐유)'};
+var scanKind='',scanResult=null;
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function nz(v){return Number(v)||0;}
+function openScan(kind){scanKind=kind;var f=document.getElementById('scanFile');f.value='';f.click();}
+function resizeToJpeg(file,maxSide){
+  return new Promise(function(resolve,reject){
+    var rd=new FileReader();
+    rd.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var sc=Math.min(1,maxSide/Math.max(img.width,img.height));
+        var cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        resolve(cv.toDataURL('image/jpeg',0.82));
+      };
+      img.onerror=function(){reject(new Error('이미지를 읽을 수 없어요.'));};
+      img.src=rd.result;
+    };
+    rd.onerror=function(){reject(new Error('파일을 읽을 수 없어요.'));};
+    rd.readAsDataURL(file);
+  });
+}
+function allVendorItems(){return GROUPS.reduce(function(a,g){return a.concat(g.items);},[]).filter(function(it){return it[1]!=='corpCard';});}
+function onScanFiles(inp){
+  var files=Array.prototype.slice.call(inp.files||[]);
+  if(!files.length)return;
+  if(files.length>8){showToast('사진은 한 번에 8장까지 가능해요.');return;}
+  showLoading('사진을 읽는 중… (10~30초)');
+  Promise.all(files.map(function(f){return resizeToJpeg(f,1800);})).then(function(imgs){
+    var body={action:'scanDocument',token:API_TOKEN,kind:scanKind,images:imgs};
+    if(scanKind==='purchase')body.vendors=allVendorItems().map(function(it){return {id:it[1],name:it[0],hint:VENDOR_HINTS[it[1]]||''};});
+    return scanPost(body);
+  }).then(function(res){
+    hideLoading();
+    if(!res.success){showToast(res.error||'인식에 실패했어요.');return;}
+    scanResult=res.data;
+    if(scanKind==='purchase')showPurchaseReview();else showSalesReview();
+  }).catch(function(e){hideLoading();showToast('오류: '+e.message);});
+}
+function scanPost(body){
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();});
+}
+function closeScan(){document.getElementById('scanModal').classList.remove('show');}
+function openSheet(html){document.getElementById('scanSheet').innerHTML=html;document.getElementById('scanModal').classList.add('show');}
+function confBadge(c){var m={high:['sb-high','정확'],medium:['sb-medium','확인 필요'],low:['sb-low','불확실']}[c]||['sb-medium','확인 필요'];return '<span class="scan-badge '+m[0]+'">'+m[1]+'</span>';}
+
+function showPurchaseReview(){
+  var inv=(scanResult&&scanResult.invoices)||[];
+  var opts='<option value="">— 업체 선택 —</option>'+allVendorItems().map(function(it){return '<option value="'+it[1]+'">'+esc(it[0])+'</option>';}).join('');
+  var rows=inv.map(function(x,i){
+    return '<div class="scan-row"><div class="sr-top"><b>'+esc(x.supplier||'(상호 미확인)')+'</b>'+confBadge(x.confidence)+'</div>'
+      +'<div class="scan-lab">입력할 발주업체</div><select id="prV'+i+'">'+opts+'</select>'
+      +'<div class="scan-lab">금액 (이번 거래분, 부가세 포함)</div><input type="number" id="prA'+i+'" value="'+(x.total==null?'':x.total)+'" inputmode="numeric">'
+      +'<div class="scan-lab" style="margin-top:4px">'+(x.supply!=null?'공급가 '+nz(x.supply).toLocaleString()+' + 부가세 '+nz(x.vat).toLocaleString():'')+(x.date?' · '+esc(x.date):'')+(x.pages>1?' · '+x.pages+'장':'')+'</div>'
+      +(x.note?'<div class="scan-note">⚠ '+esc(x.note)+'</div>':'')
+      +'<label style="margin:6px 0 0;display:flex;gap:6px;align-items:center;font-size:.78rem"><input type="checkbox" id="prU'+i+'" checked style="width:auto"> 입력칸에 넣기</label></div>';
+  }).join('');
+  openSheet('<h3>📷 거래명세표 인식 결과</h3><div class="scan-sub">금액이 맞는지 확인하고 틀린 곳은 고쳐주세요. 같은 업체가 여러 건이면 합산되고, 이미 입력된 금액은 덮어씁니다.</div>'
+    +(rows||'<div class="scan-sub">인식된 명세표가 없어요. 더 밝고 선명하게 다시 찍어주세요.</div>')
+    +'<div class="btn-row" style="margin-top:12px"><button class="btn btn-secondary" onclick="closeScan()">취소</button><button class="btn btn-submit" onclick="applyPurchase()">입력칸에 넣기</button></div>');
+  inv.forEach(function(x,i){
+    var ok=allVendorItems().some(function(it){return it[1]===x.vendorId;});
+    document.getElementById('prV'+i).value=ok?x.vendorId:'';
+  });
+}
+function applyPurchase(){
+  var inv=(scanResult&&scanResult.invoices)||[],sum={},miss=0;
+  inv.forEach(function(x,i){
+    if(!document.getElementById('prU'+i).checked)return;
+    var v=document.getElementById('prV'+i).value;
+    if(!v){miss++;return;}
+    sum[v]=(sum[v]||0)+nz(document.getElementById('prA'+i).value);
+  });
+  if(miss){showToast('업체가 선택되지 않은 명세표가 있어요.');return;}
+  Object.keys(sum).forEach(function(v){document.getElementById(v).value=sum[v]||'';});
+  closeScan();showToast('발주 금액을 채웠어요. 확인 후 작성완료를 눌러주세요.');
+}
+
+// 매출: 마감정산서에서 총매출·할인만 읽는다 (결제수단별 금액은 직원이 입력)
+function mapDisc(label){
+  var l=String(label||'');
+  if(/입주/.test(l))return 'discIpju';
+  if(/블로/.test(l))return 'discBlogger';
+  if(/서비스|고객/.test(l))return 'discService';
+  return 'discEtc';
+}
+function showSalesReview(){
+  var d=scanResult||{};
+  var disc={};DISCOUNTS.forEach(function(x){disc[x[1]]={a:0,c:0,has:false};});
+  (d.discounts||[]).forEach(function(r){var k=mapDisc(r.label);disc[k].a+=nz(r.amount);disc[k].c+=nz(r.count);});
+  var dh=DISCOUNTS.map(function(x){return '<div class="scan-lab">'+x[0]+' 금액</div><input type="number" id="sc_'+x[1]+'" value="'+disc[x[1]].a+'" inputmode="numeric">';}).join('');
+  var labels=(d.discounts||[]).map(function(r){return esc(r.label)+' '+nz(r.amount).toLocaleString()+'원';}).join(', ');
+  openSheet('<h3>📷 POS 마감정산서 인식 결과</h3><div class="scan-sub">총매출과 할인만 읽어요. <b>카드·현금·상품권 금액은 직접 입력</b>해 주세요.</div>'
+    +'<div class="scan-row"><div class="scan-lab">영업일자</div><input type="date" id="sc_date" value="'+esc(d.businessDate||'')+'">'
+    +'<label style="margin:6px 0 0;display:flex;gap:6px;align-items:center;font-size:.78rem"><input type="checkbox" id="sc_useDate" checked style="width:auto"> 기입일을 이 영업일자로 바꾸기</label></div>'
+    +'<div class="scan-row"><div class="sr-top"><b>POS 합계</b></div><div style="font-size:.84rem;line-height:1.8">총매출 <b>'+nz(d.totalSales).toLocaleString()+'원</b><br>할인 <b>'+nz(d.discountTotal).toLocaleString()+'원</b><br>순매출(실매출) <b>'+nz(d.netSales).toLocaleString()+'원</b></div></div>'
+    +'<div class="scan-row"><div class="sr-top"><b>할인 내역</b></div>'+dh
+    +(labels?'<div class="scan-note" style="color:var(--muted)">영수증 표기: '+labels+'<br>※ 서비스→고객서비스제공, 그 외(일반·쿠폰·제휴 등)→기타할인으로 넣었어요. </div>':'')+'</div>'
+    +(d.note?'<div class="scan-note">⚠ '+esc(d.note)+'</div>':'')
+    +'<div class="btn-row" style="margin-top:12px"><button class="btn btn-secondary" onclick="closeScan()">취소</button><button class="btn btn-submit" onclick="applySales()">입력칸에 넣기</button></div>');
+}
+function applySales(){
+  var d=scanResult||{};
+  function setv(id,val){document.getElementById(id).value=val||'';}
+  DISCOUNTS.forEach(function(x){setv(x[1],nz(document.getElementById('sc_'+x[1]).value));});
+  var dt=document.getElementById('sc_date').value;
+  if(document.getElementById('sc_useDate').checked&&/^\d{4}-\d{2}-\d{2}$/.test(dt))document.getElementById('entryDate').value=dt;
+  var ref=document.getElementById('posRef');
+  ref.innerHTML='📷 POS 마감정산서 기준: 총매출 <b>'+nz(d.totalSales).toLocaleString()+'원</b> · 할인 '+nz(d.discountTotal).toLocaleString()+'원 · 순매출 '+nz(d.netSales).toLocaleString()+'원<br>카드·현금·상품권 금액을 입력한 뒤 아래 총매출·순매출이 위 값과 맞는지 확인하세요.';
+  ref.classList.remove('hidden');
+  calcNetSales();closeScan();showToast('할인을 채웠어요. 카드·현금·상품권은 직접 입력해 주세요.');
 }
 
 // ── API ───────────────────────────────────────────────────
