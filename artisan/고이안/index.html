@@ -187,6 +187,20 @@ textarea{resize:vertical;min-height:70px}
 .diff-up{color:#2e7d32;font-weight:700}
 .diff-dn{color:#c62828;font-weight:700}
 
+.reg-box{margin-top:8px;padding:10px;border:1px dashed #c9a24a;background:#fffaf0;border-radius:8px}
+/* 묶음 소속 업체 줄 */
+.cap-otable tr.grp td{white-space:nowrap}
+.cap-otable tr.grp td.l{font-weight:700}
+.cap-otable tr.kid td{padding-top:1px;padding-bottom:1px;font-size:.82rem;white-space:nowrap;background:#fafbfd}
+.cap-otable tr.kid td.l{padding-left:22px;font-size:.82rem;color:var(--muted);position:relative}
+.cap-otable tr.kid td.l:before{content:'└';position:absolute;left:9px;color:#9aa3b8}
+.cap-otable tr.kid td:nth-child(3){background:#f3f5fa}
+.cap-otable tr.kid td:last-child{font-size:.78rem}
+#capture-card.d2 .cap-otable tr.kid td{font-size:.76rem;padding-top:0;padding-bottom:0}
+#capture-card.d3 .cap-otable tr.kid td{font-size:.72rem}
+#capture-card.d4 .cap-otable tr.kid td,#capture-card.d5 .cap-otable tr.kid td{font-size:.68rem}
+.cap-o2 .cap-otable tr.kid td.l{padding-left:12px}
+.cap-o2 .cap-otable tr.kid td.l:before{left:3px}
 /* 카드 높이 맞춤 (발주업체가 많을 때) */
 .cap-o2{display:flex;gap:6px;align-items:flex-start}
 .cap-o2 .cap-otable{flex:1;width:50%;font-size:.78rem;table-layout:fixed}
@@ -215,6 +229,13 @@ textarea{resize:vertical;min-height:70px}
 #capture-card.d5 .cap-o2 .cap-otable th{font-size:.64rem}
 #capture-card.d5 .cap-acc .cap-line.big{padding:1px 0;font-size:1rem}
 
+#capture-card.d6 .cap-o2 .cap-otable{font-size:.6rem}
+#capture-card.d6 .cap-o2 .cap-otable th{font-size:.58rem;padding:1px 3px}
+#capture-card.d6 .cap-o2 .cap-otable td,#capture-card.d6 .cap-o2 .cap-otable tr.kid td{font-size:.6rem;padding:0 3px;line-height:1.25}
+#capture-card.d6 .cap-line{font-size:.8rem}
+#capture-card.d6 .cap-sec{margin:4px 0 2px}
+#capture-card.d6 .cap-net{padding:3px 12px;margin-top:3px}
+#capture-card.d6 .cap-acc canvas{width:120px!important;height:120px!important}
 /* 캡처 근무자 */
 .cap-staff-section{margin-top:8px;padding-top:6px;border-top:1px dashed var(--border)}
 .cap-staff-title{font-family:var(--font-serif);font-size:.95rem;font-weight:700;color:var(--accent);margin-bottom:2px;text-align:left;letter-spacing:.08em}
@@ -679,15 +700,7 @@ function fatal(html){
 }
 function applyConfig(cfg){
   CFG=cfg;
-  var vendors=(cfg.vendors||[]).filter(function(v){return v.active!==false;});
-  // 발주업체 → 묶음(그룹) 구성. 묶음이 없는 업체는 업체명이 곧 그룹명
-  GROUPS=[];var byName={};
-  vendors.forEach(function(v){
-    var gn=v.group||v.name;
-    if(!byName[gn]){byName[gn]={name:gn,isGroup:!!v.group,items:[]};GROUPS.push(byName[gn]);}
-    byName[gn].items.push([v.name,v.id]);
-  });
-  VENDOR_KEYS=GROUPS.reduce(function(a,g){return a.concat(g.items.map(function(x){return x[1];}));},[]);
+  buildGroups();
   // 제목·로고
   document.title=cfg.name+' 매출일보';
   document.getElementById('brandTitle').textContent=cfg.name;
@@ -720,7 +733,20 @@ function applyConfig(cfg){
       +'<div class="form-group"><label>'+x[0]+' 건수</label><div class="unit-wrap"><input type="number" id="'+x[1]+'Cnt" placeholder="0" inputmode="numeric"><span class="unit">건</span></div></div>'
       +'</div>';
   }).join('');
-  // 발주 입력
+  renderVendorInputs();
+}
+// 발주업체 → 묶음(그룹) 구성. 묶음이 없는 업체는 업체명이 곧 그룹명
+function buildGroups(){
+  var vendors=(CFG.vendors||[]).filter(function(v){return v.active!==false;});
+  GROUPS=[];var byName={};
+  vendors.forEach(function(v){
+    var gn=v.group||v.name;
+    if(!byName[gn]){byName[gn]={name:gn,isGroup:!!v.group,items:[]};GROUPS.push(byName[gn]);}
+    byName[gn].items.push([v.name,v.id]);
+  });
+  VENDOR_KEYS=GROUPS.reduce(function(a,g){return a.concat(g.items.map(function(x){return x[1];}));},[]);
+}
+function renderVendorInputs(){
   var html='',plain='';
   function field(it){return '<div class="form-group"><label>'+esc(it[0])+'</label><div class="unit-wrap"><input type="number" id="vd_'+it[1]+'" placeholder="0" inputmode="numeric"><span class="unit">원</span></div></div>';}
   function flush(){if(plain){html+='<div class="vendor-grid">'+plain+'</div>';plain='';}}
@@ -900,11 +926,11 @@ function renderStep3(){
   var dayTot=0,accSum=0;ORDER_ROWS=[];
   GROUPS.forEach(function(g){
     var dv=groupDaily(g,d),av=groupAcc(g,acc);dayTot+=dv;accSum+=av;
-    var sub=g.items.length>1?g.items.map(function(x){return esc(x[0])+' '+(Number(d[x[1]])||0).toLocaleString();}).join(', '):'';
-    ORDER_ROWS.push({name:g.name,sub:sub,dv:dv,av:av,pct:pct(av)});
+    var kids=g.items.length>1?g.items.map(function(x){var vd=Number(d[x[1]])||0,va=Number(((acc&&acc.vendorTotals)||{})[x[1]])||0;return {name:x[0],dv:vd,av:va,pct:pct(va),kid:true};}):[];
+    ORDER_ROWS.push({name:g.name,kids:kids,dv:dv,av:av,pct:pct(av)});
   });
   var oldAcc=Math.max(0,(Number(acc.totalOrderAmt)||0)-accSum);   // 이 앱 목록에 없는 업체·옛 입력분
-  if(oldAcc>0){accSum+=oldAcc;ORDER_ROWS.push({name:'기타·기존 입력분',sub:'',dv:null,av:oldAcc,pct:pct(oldAcc)});}
+  if(oldAcc>0){accSum+=oldAcc;ORDER_ROWS.push({name:'기타·기존 입력분',kids:[],dv:null,av:oldAcc,pct:pct(oldAcc)});}
   var accTotal=Number(acc.totalOrderAmt)||accSum;
   ORDER_TOT={dv:dayTot,av:accTotal,pct:acc.costRate+'%'};
 
@@ -961,18 +987,25 @@ var CAP_W=640;
 // 카드 최대 높이(px, 640px 기준) — 근무자 보고란이 있던 기존 카드 크기. 발주업체가 많으면
 // 발주표 글자·여백을 줄이고, 그래도 넘으면 2단으로 나눠 이 높이를 넘지 않게 맞춘다.
 var CAP_MAX_H=1070;
-var CAP_LEVELS=[[0,1],[1,1],[2,1],[2,2],[3,2],[4,2],[5,2]];   // [밀도단계, 표 단수]
+var CAP_LEVELS=[[0,1],[1,1],[2,1],[2,2],[3,2],[4,2],[5,2],[6,2]];   // [밀도단계, 표 단수]
 function n0(v){return Number(v||0).toLocaleString('ko-KR');}
 function orderTableHtml(rows,cols,compact){
   function money(v){return v==null?'-':(compact?n0(v):fmtWon(v));}
-  function tr(r){return '<tr><td class="l">'+esc(r.name)+(r.sub&&!compact?'<span class="os"> ('+r.sub+')</span>':'')+'</td><td>'+money(r.dv)+'</td><td>'+money(r.av)+'</td><td>'+r.pct+'</td></tr>';}
+  // 묶음(공산 등)은 합계 줄 아래에 소속 업체를 세로로 나열
+  function trs(r){
+    var h='<tr class="grp"><td class="l">'+esc(r.name)+'</td><td>'+money(r.dv)+'</td><td>'+money(r.av)+'</td><td>'+r.pct+'</td></tr>';
+    (r.kids||[]).forEach(function(k){h+='<tr class="kid"><td class="l">'+esc(k.name)+'</td><td>'+money(k.dv)+'</td><td>'+money(k.av)+'</td><td>'+k.pct+'</td></tr>';});
+    return h;
+  }
   var head='<thead><tr><th class="l">업체</th><th>당일 발주</th><th>당월 누적</th><th>원가율</th></tr></thead>';
   var tot='<tr class="tot"><td class="l">합계</td><td>'+money(ORDER_TOT.dv)+'</td><td>'+money(ORDER_TOT.av)+'</td><td>'+ORDER_TOT.pct+'</td></tr>';
   if(!rows.length)return '<table class="cap-otable">'+head+'<tbody>'+tot+'</tbody></table>';
-  if(cols===1)return '<table class="cap-otable">'+head+'<tbody>'+rows.map(tr).join('')+tot+'</tbody></table>';
-  var half=Math.ceil(rows.length/2);
-  return '<div class="cap-o2"><table class="cap-otable">'+head+'<tbody>'+rows.slice(0,half).map(tr).join('')+'</tbody></table>'
-    +'<table class="cap-otable">'+head+'<tbody>'+rows.slice(half).map(tr).join('')+'</tbody></table></div>'
+  if(cols===1)return '<table class="cap-otable">'+head+'<tbody>'+rows.map(trs).join('')+tot+'</tbody></table>';
+  // 2단: 묶음이 쪼개지지 않게 줄 수가 절반에 가깝도록 묶음 단위로 나눈다
+  var total=rows.reduce(function(a,r){return a+1+(r.kids||[]).length;},0),acc=0,cut=rows.length;
+  for(var i=0;i<rows.length;i++){acc+=1+(rows[i].kids||[]).length;if(acc>=total/2){cut=(acc-total/2>(1+(rows[i].kids||[]).length)/2&&i>0)?i:i+1;break;}}
+  return '<div class="cap-o2"><table class="cap-otable">'+head+'<tbody>'+rows.slice(0,cut).map(trs).join('')+'</tbody></table>'
+    +'<table class="cap-otable">'+head+'<tbody>'+rows.slice(cut).map(trs).join('')+'</tbody></table></div>'
     +'<table class="cap-otable cap-otot"><tbody>'+tot+'</tbody></table>';
 }
 function fitCapture(){
@@ -1329,25 +1362,88 @@ function nz(v){return Number(v)||0;}
 function confBadge(c){var m={high:['sb-high','정확'],medium:['sb-medium','확인 필요'],low:['sb-low','불확실']}[c]||['sb-medium','확인 필요'];return '<span class="scan-badge '+m[0]+'">'+m[1]+'</span>';}
 
 // 발주: 명세표 → 업체별 금액
+function normName(n){return String(n||'').toLowerCase().replace(/\(주\)|㈜|\(유\)|\(합\)|주식회사|유한회사|\(사\)/g,'').replace(/[\s\.\-_·,()]/g,'');}
+function similarVendors(name){
+  var k=normName(name);if(!k)return [];
+  return (CFG.vendors||[]).filter(function(v){
+    if(v.active===false)return false;
+    var vk=normName(v.name);
+    return vk&&(vk===k||(vk.length>=2&&k.indexOf(vk)>=0)||(k.length>=2&&vk.indexOf(k)>=0));
+  }).map(function(v){return v.name;});
+}
+function vendorKnown(id){return !!id&&GROUPS.some(function(g){return g.items.some(function(it){return it[1]===id;});});}
 function showPurchaseReview(){
   var inv=(scanResult&&scanResult.invoices)||[];
   var opts='<option value="">— 업체 선택 —</option>'+GROUPS.reduce(function(a,g){return a.concat(g.items);},[]).map(function(it){return '<option value="'+it[1]+'">'+esc(it[0])+'</option>';}).join('');
+  var groupNames=[];(CFG.vendors||[]).forEach(function(v){if(v.active!==false&&v.group&&groupNames.indexOf(v.group)<0)groupNames.push(v.group);});
+  var gopts='<option value="">단독 항목 (묶음 없음)</option>'+groupNames.map(function(g){return '<option value="'+esc(g)+'">'+esc(g)+'</option>';}).join('');
   var rows=inv.map(function(x,i){
+    var unknown=!vendorKnown(x.vendorId);
+    var nm=String(x.supplier||'').replace(/\(주\)|㈜|주식회사|\(유\)|유한회사/g,'').replace(/\s+/g,' ').trim();
+    var sim=unknown?similarVendors(nm):[];
+    var reg=unknown&&nm?'<div class="reg-box" id="prR'+i+'">'
+      +'<div class="scan-note" style="margin:0 0 6px">'+(sim.length?'⚠ 비슷한 이름의 등록 업체가 있어요: <b>'+sim.map(esc).join(', ')+'</b><br>같은 업체라면 위에서 선택해 주세요. 처음 거래하는 업체일 때만 등록하세요.':'등록되지 않은 업체예요. 처음 거래하는 업체라면 아래에서 등록할 수 있어요.')+'</div>'
+      +'<div class="scan-lab">새 발주업체명</div><input type="text" id="prN'+i+'" value="'+esc(nm)+'" maxlength="30">'
+      +'<div class="scan-lab">묶음</div><select id="prG'+i+'">'+gopts+'</select>'
+      +'<button type="button" class="btn btn-secondary" style="margin-top:8px" onclick="registerFromScan('+i+')">＋ 새 발주업체로 등록</button></div>':'';
     return '<div class="scan-row" id="pr'+i+'"><div class="sr-top"><b>'+esc(x.supplier||'(상호 미확인)')+'</b>'+confBadge(x.confidence)+'</div>'
-      +'<div class="scan-lab">입력할 발주업체</div><select id="prV'+i+'">'+opts+'</select>'
+      +'<div class="scan-lab">입력할 발주업체</div><select id="prV'+i+'" onchange="toggleReg('+i+')">'+opts+'</select>'
+      +reg
       +'<div class="scan-lab">금액 (부가세 포함 합계)</div><input type="number" id="prA'+i+'" value="'+(x.total==null?'':x.total)+'" inputmode="numeric">'
       +'<div class="scan-lab" style="margin-top:4px">'+(x.supply!=null?'공급가 '+nz(x.supply).toLocaleString()+' + 부가세 '+nz(x.vat).toLocaleString():'')+(x.pages>1?' · '+x.pages+'장':'')+'</div>'
       +(x.note?'<div class="scan-note">⚠ '+esc(x.note)+'</div>':'')
-      +'<label style="margin:6px 0 0;display:flex;gap:6px;align-items:center;font-size:.78rem"><input type="checkbox" id="prU'+i+'" checked style="width:auto"> 입력칸에 넣기</label></div>';
+      +'<label style="margin:6px 0 0;display:flex;gap:6px;align-items:center;font-size:.78rem"><input type="checkbox" id="prU'+i+'"'+(x._skip?'':' checked')+' style="width:auto"> 입력칸에 넣기</label></div>';
   }).join('');
   openSheet('<h3>📷 거래명세표 인식 결과</h3><div class="scan-sub">틀린 곳이 없는지 확인하고 고쳐주세요. 같은 업체가 여러 건이면 합산되어 들어가고, 이미 입력된 금액은 덮어씁니다.</div>'
     +(rows||'<div class="scan-sub">인식된 명세표가 없어요. 더 밝고 선명하게 다시 찍어주세요.</div>')
     +'<div class="btn-row" style="margin-top:12px"><button class="btn btn-secondary" onclick="closeScan()">취소</button><button class="btn btn-submit" onclick="applyPurchase()">입력칸에 넣기</button></div>');
   inv.forEach(function(x,i){
-    var sel=document.getElementById('prV'+i);
-    var ok=GROUPS.some(function(g){return g.items.some(function(it){return it[1]===x.vendorId;});});
-    sel.value=ok?x.vendorId:'';
+    document.getElementById('prV'+i).value=vendorKnown(x.vendorId)?x.vendorId:'';
+    toggleReg(i);
   });
+}
+function toggleReg(i){
+  var box=document.getElementById('prR'+i),sel=document.getElementById('prV'+i);
+  if(box&&sel)box.style.display=sel.value?'none':'block';
+}
+// 확인 창에서 고친 값(금액·선택 업체)을 보관 — 업체 등록 후 화면을 다시 그려도 유지
+function keepReviewEdits(){
+  ((scanResult&&scanResult.invoices)||[]).forEach(function(x,i){
+    var a=document.getElementById('prA'+i),v=document.getElementById('prV'+i),u=document.getElementById('prU'+i);
+    if(a)x.total=a.value===''?null:Number(a.value);
+    if(v)x.vendorId=v.value||null;
+    if(u)x._skip=!u.checked;
+  });
+}
+function registerFromScan(i){
+  var nameEl=document.getElementById('prN'+i),grpEl=document.getElementById('prG'+i);
+  var name=(nameEl.value||'').replace(/\s+/g,' ').trim(),group=grpEl.value;
+  if(!name){showToast('업체명을 입력해 주세요.');return;}
+  var sim=similarVendors(name);
+  var msg=sim.length?'비슷한 이름의 업체가 이미 있어요:\n'+sim.join(', ')+'\n\n같은 업체라면 [취소]를 누르고 위에서 선택해 주세요.\n그래도 처음 거래하는 새 업체로 등록할까요?'
+    :'"'+name+'"을(를) 새 발주업체로 등록할까요?\n등록하면 이 브랜드의 모든 직원 화면에 표시돼요.';
+  if(!confirm(msg))return;
+  keepReviewEdits();
+  showLoading('업체 등록 중…');
+  callAPI('registerVendor',{name:name,group:group}).then(function(res){
+    hideLoading();
+    var inv=scanResult.invoices;
+    function bindAll(id,srcName){inv.forEach(function(x){if(x===inv[i]||(normName(x.supplier)&&normName(x.supplier)===normName(srcName)))x.vendorId=id;});}
+    if(!res.success){
+      if(res.existingId&&vendorKnown(res.existingId)){bindAll(res.existingId,inv[i].supplier);showToast('이미 등록된 업체라서 그 업체로 선택했어요.');showPurchaseReview();return;}
+      showToast(res.error||'등록하지 못했어요.');return;
+    }
+    // 입력 중이던 발주 금액을 보존하면서 입력칸에 새 업체 추가
+    var keep={};document.querySelectorAll('#vendorBody input').forEach(function(el){keep[el.id]=el.value;});
+    var v=res.vendor,found=false;
+    (CFG.vendors||[]).forEach(function(c){if(c.id===v.id){c.active=true;c.name=v.name;c.group=v.group;found=true;}});
+    if(!found)CFG.vendors.push({id:v.id,name:v.name,group:v.group,active:true});
+    buildGroups();renderVendorInputs();
+    Object.keys(keep).forEach(function(id){var el=document.getElementById(id);if(el)el.value=keep[id];});
+    bindAll(v.id,inv[i].supplier);
+    showToast('"'+v.name+'" 업체를 등록했어요.');
+    showPurchaseReview();
+  }).catch(function(e){hideLoading();showToast('서버 오류: '+e.message);});
 }
 function applyPurchase(){
   var inv=(scanResult&&scanResult.invoices)||[],sum={},miss=0;
@@ -1453,6 +1549,7 @@ function mockAPI(action,params){
         }
         return resolve({success:true,data:{businessDate:'2026-11-30',totalSales:76000,totalCount:7,discountTotal:8580,netSales:67420,payments:{card:{amount:67420,count:3},cash:{amount:0,count:0},gift:{amount:0,count:0}},discounts:[{label:'일반',amount:8580,count:1}],note:''}});
       }
+      if(action==='registerVendor')return resolve({success:true,vendor:{id:'vnew'+Date.now(),name:params.name,group:params.group||''}});
       if(action==='getMyRecords'||action==='getHistory')return resolve({success:true,rows:[]});
       resolve({success:true});
     },250);
