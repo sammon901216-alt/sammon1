@@ -186,6 +186,19 @@ textarea{resize:vertical;min-height:70px}
 .diff-up{color:#2e7d32;font-weight:700}
 .diff-dn{color:#c62828;font-weight:700}
 
+/* 묶음 소속 업체 줄 */
+.cap-otable tr.grp td{white-space:nowrap}
+.cap-otable tr.grp td.l{font-weight:700}
+.cap-otable tr.kid td{padding-top:1px;padding-bottom:1px;font-size:.82rem;white-space:nowrap;background:#fafbfd}
+.cap-otable tr.kid td.l{padding-left:22px;font-size:.82rem;color:var(--muted);position:relative}
+.cap-otable tr.kid td.l:before{content:'└';position:absolute;left:9px;color:#9aa3b8}
+.cap-otable tr.kid td:nth-child(3){background:#f3f5fa}
+.cap-otable tr.kid td:last-child{font-size:.78rem}
+#capture-card.d2 .cap-otable tr.kid td{font-size:.76rem;padding-top:0;padding-bottom:0}
+#capture-card.d3 .cap-otable tr.kid td{font-size:.72rem}
+#capture-card.d4 .cap-otable tr.kid td,#capture-card.d5 .cap-otable tr.kid td{font-size:.68rem}
+.cap-o2 .cap-otable tr.kid td.l{padding-left:12px}
+.cap-o2 .cap-otable tr.kid td.l:before{left:3px}
 /* 카드 높이 맞춤 (발주업체가 많을 때) */
 .cap-o2{display:flex;gap:6px;align-items:flex-start}
 .cap-o2 .cap-otable{flex:1;width:50%;font-size:.78rem;table-layout:fixed}
@@ -214,6 +227,13 @@ textarea{resize:vertical;min-height:70px}
 #capture-card.d5 .cap-o2 .cap-otable th{font-size:.64rem}
 #capture-card.d5 .cap-acc .cap-line.big{padding:1px 0;font-size:1rem}
 
+#capture-card.d6 .cap-o2 .cap-otable{font-size:.6rem}
+#capture-card.d6 .cap-o2 .cap-otable th{font-size:.58rem;padding:1px 3px}
+#capture-card.d6 .cap-o2 .cap-otable td,#capture-card.d6 .cap-o2 .cap-otable tr.kid td{font-size:.6rem;padding:0 3px;line-height:1.25}
+#capture-card.d6 .cap-line{font-size:.8rem}
+#capture-card.d6 .cap-sec{margin:4px 0 2px}
+#capture-card.d6 .cap-net{padding:3px 12px;margin-top:3px}
+#capture-card.d6 .cap-acc canvas{width:120px!important;height:120px!important}
 /* 캡처 근무자 */
 .cap-staff-section{margin-top:8px;padding-top:6px;border-top:1px dashed var(--border)}
 .cap-staff-title{font-family:var(--font-serif);font-size:.95rem;font-weight:700;color:var(--accent);margin-bottom:2px;text-align:left;letter-spacing:.08em}
@@ -899,11 +919,11 @@ function renderStep3(){
   var dayTot=0,accSum=0;ORDER_ROWS=[];
   GROUPS.forEach(function(g){
     var dv=groupDaily(g,d),av=groupAcc(g,acc);dayTot+=dv;accSum+=av;
-    var sub=g.items.length>1?g.items.map(function(x){return esc(x[0])+' '+(Number(d[x[1]])||0).toLocaleString();}).join(', '):'';
-    ORDER_ROWS.push({name:g.name,sub:sub,dv:dv,av:av,pct:pct(av)});
+    var kids=g.items.length>1?g.items.map(function(x){var vd=Number(d[x[1]])||0,va=Number(((acc&&acc.vendorTotals)||{})[x[1]])||0;return {name:x[0],dv:vd,av:va,pct:pct(va),kid:true};}):[];
+    ORDER_ROWS.push({name:g.name,kids:kids,dv:dv,av:av,pct:pct(av)});
   });
   var oldAcc=Math.max(0,(Number(acc.totalOrderAmt)||0)-accSum);   // 이 앱 목록에 없는 업체·옛 입력분
-  if(oldAcc>0){accSum+=oldAcc;ORDER_ROWS.push({name:'기타·기존 입력분',sub:'',dv:null,av:oldAcc,pct:pct(oldAcc)});}
+  if(oldAcc>0){accSum+=oldAcc;ORDER_ROWS.push({name:'기타·기존 입력분',kids:[],dv:null,av:oldAcc,pct:pct(oldAcc)});}
   var accTotal=Number(acc.totalOrderAmt)||accSum;
   ORDER_TOT={dv:dayTot,av:accTotal,pct:acc.costRate+'%'};
 
@@ -960,18 +980,25 @@ var CAP_W=640;
 // 카드 최대 높이(px, 640px 기준) — 근무자 보고란이 있던 기존 카드 크기. 발주업체가 많으면
 // 발주표 글자·여백을 줄이고, 그래도 넘으면 2단으로 나눠 이 높이를 넘지 않게 맞춘다.
 var CAP_MAX_H=1070;
-var CAP_LEVELS=[[0,1],[1,1],[2,1],[2,2],[3,2],[4,2],[5,2]];   // [밀도단계, 표 단수]
+var CAP_LEVELS=[[0,1],[1,1],[2,1],[2,2],[3,2],[4,2],[5,2],[6,2]];   // [밀도단계, 표 단수]
 function n0(v){return Number(v||0).toLocaleString('ko-KR');}
 function orderTableHtml(rows,cols,compact){
   function money(v){return v==null?'-':(compact?n0(v):fmtWon(v));}
-  function tr(r){return '<tr><td class="l">'+esc(r.name)+(r.sub&&!compact?'<span class="os"> ('+r.sub+')</span>':'')+'</td><td>'+money(r.dv)+'</td><td>'+money(r.av)+'</td><td>'+r.pct+'</td></tr>';}
+  // 묶음(공산 등)은 합계 줄 아래에 소속 업체를 세로로 나열
+  function trs(r){
+    var h='<tr class="grp"><td class="l">'+esc(r.name)+'</td><td>'+money(r.dv)+'</td><td>'+money(r.av)+'</td><td>'+r.pct+'</td></tr>';
+    (r.kids||[]).forEach(function(k){h+='<tr class="kid"><td class="l">'+esc(k.name)+'</td><td>'+money(k.dv)+'</td><td>'+money(k.av)+'</td><td>'+k.pct+'</td></tr>';});
+    return h;
+  }
   var head='<thead><tr><th class="l">업체</th><th>당일 발주</th><th>당월 누적</th><th>원가율</th></tr></thead>';
   var tot='<tr class="tot"><td class="l">합계</td><td>'+money(ORDER_TOT.dv)+'</td><td>'+money(ORDER_TOT.av)+'</td><td>'+ORDER_TOT.pct+'</td></tr>';
   if(!rows.length)return '<table class="cap-otable">'+head+'<tbody>'+tot+'</tbody></table>';
-  if(cols===1)return '<table class="cap-otable">'+head+'<tbody>'+rows.map(tr).join('')+tot+'</tbody></table>';
-  var half=Math.ceil(rows.length/2);
-  return '<div class="cap-o2"><table class="cap-otable">'+head+'<tbody>'+rows.slice(0,half).map(tr).join('')+'</tbody></table>'
-    +'<table class="cap-otable">'+head+'<tbody>'+rows.slice(half).map(tr).join('')+'</tbody></table></div>'
+  if(cols===1)return '<table class="cap-otable">'+head+'<tbody>'+rows.map(trs).join('')+tot+'</tbody></table>';
+  // 2단: 묶음이 쪼개지지 않게 줄 수가 절반에 가깝도록 묶음 단위로 나눈다
+  var total=rows.reduce(function(a,r){return a+1+(r.kids||[]).length;},0),acc=0,cut=rows.length;
+  for(var i=0;i<rows.length;i++){acc+=1+(rows[i].kids||[]).length;if(acc>=total/2){cut=(acc-total/2>(1+(rows[i].kids||[]).length)/2&&i>0)?i:i+1;break;}}
+  return '<div class="cap-o2"><table class="cap-otable">'+head+'<tbody>'+rows.slice(0,cut).map(trs).join('')+'</tbody></table>'
+    +'<table class="cap-otable">'+head+'<tbody>'+rows.slice(cut).map(trs).join('')+'</tbody></table></div>'
     +'<table class="cap-otable cap-otot"><tbody>'+tot+'</tbody></table>';
 }
 function fitCapture(){
