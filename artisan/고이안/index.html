@@ -187,6 +187,34 @@ textarea{resize:vertical;min-height:70px}
 .diff-up{color:#2e7d32;font-weight:700}
 .diff-dn{color:#c62828;font-weight:700}
 
+/* 카드 높이 맞춤 (발주업체가 많을 때) */
+.cap-o2{display:flex;gap:6px;align-items:flex-start}
+.cap-o2 .cap-otable{flex:1;width:50%;font-size:.78rem;table-layout:fixed}
+.cap-o2 .cap-otable th{font-size:.7rem;padding:2px 4px}
+.cap-o2 .cap-otable td{padding:1px 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cap-o2 .cap-otable th:nth-child(1){width:21%}
+.cap-o2 .cap-otable th:nth-child(2),.cap-o2 .cap-otable th:nth-child(3){width:31%}
+.cap-o2 .cap-otable th:nth-child(4){width:17%}
+.cap-o2 .cap-otable td:not(.l){overflow:visible;text-overflow:clip;padding:1px 3px;font-size:.74rem}
+.cap-otot{margin-top:3px}
+#capture-card.d1 .cap-otable td{padding:2px 9px;font-size:.88rem}
+#capture-card.d1 .cap-otable th{padding:3px 9px}
+#capture-card.d1 .cap-line{padding:1px 0}
+#capture-card.d2 .cap-otable td{padding:1px 8px;font-size:.82rem}
+#capture-card.d2 .cap-otable .os{display:none}
+#capture-card.d2 .cap-line{padding:1px 0;font-size:.9rem}
+#capture-card.d2 .cap-sec{margin:6px 0 3px}
+#capture-card.d3 .cap-o2 .cap-otable{font-size:.74rem}
+#capture-card.d3 .cap-o2 .cap-otable td{padding:0 4px}
+#capture-card.d3 .cap-line{font-size:.86rem}
+#capture-card.d4 .cap-o2 .cap-otable{font-size:.7rem}
+#capture-card.d4 .cap-o2 .cap-otable td{padding:0 3px}
+#capture-card.d4 .cap-line{font-size:.82rem;padding:0}
+#capture-card.d4 .cap-acc .cap-line.big{padding:2px 0}
+#capture-card.d5 .cap-o2 .cap-otable{font-size:.66rem}
+#capture-card.d5 .cap-o2 .cap-otable th{font-size:.64rem}
+#capture-card.d5 .cap-acc .cap-line.big{padding:1px 0;font-size:1rem}
+
 /* 캡처 근무자 */
 .cap-staff-section{margin-top:8px;padding-top:6px;border-top:1px dashed var(--border)}
 .cap-staff-title{font-family:var(--font-serif);font-size:.95rem;font-weight:700;color:var(--accent);margin-bottom:2px;text-align:left;letter-spacing:.08em}
@@ -395,17 +423,6 @@ textarea{resize:vertical;min-height:70px}
   </div>
 
   <div class="card">
-    <div class="card-header">👥 근무자 현황</div>
-    <div class="card-body">
-      <div class="staff-col-labels">
-        <span>이름</span><span style="text-align:center">직무(FOH/BOH/PT)</span><span style="text-align:center">근무상태</span>
-      </div>
-      <div class="staff-list" id="staffList"></div>
-      <button class="add-staff-btn" onclick="addStaffRow()">＋ 근무자 추가</button>
-    </div>
-  </div>
-
-  <div class="card">
     <div class="card-header">📈 매출 현황</div>
     <div class="card-body">
       <button type="button" class="scan-btn" onclick="openScan('sales')">📷 POS 영업마감 사진으로 입력</button>
@@ -483,12 +500,6 @@ textarea{resize:vertical;min-height:70px}
     </div>
   </div>
 
-  <!-- 인력 보고 -->
-  <div class="card">
-    <div class="card-header">👥 인력 보고</div>
-    <div class="card-body" id="chk-staff"></div>
-  </div>
-
   <!-- 특이사항 확인 -->
   <div class="card">
     <div class="card-header">📝 특이사항</div>
@@ -539,10 +550,7 @@ textarea{resize:vertical;min-height:70px}
         <div class="cap-net"><span>순매출 <small>(총매출 − 할인)</small></span><span class="cv" id="cap-netSales">—</span></div>
 
         <div class="cap-sec">■ 발주금액 <small>(당일 / 당월 누적)</small></div>
-        <table class="cap-otable">
-          <thead><tr><th class="l">업체</th><th>당일 발주</th><th>당월 누적 발주</th><th>원가율</th></tr></thead>
-          <tbody id="cap-orderBody"></tbody>
-        </table>
+        <div id="capOrderWrap"></div>
 
         <div class="cap-sec">■ 당월 누적 매출 현황</div>
         <div class="cap-acc">
@@ -558,13 +566,8 @@ textarea{resize:vertical;min-height:70px}
         </div>
         <div class="capture-note" id="capNote" style="display:none"></div>
 
-        <div class="cap-staff-section" id="capStaffSection" style="display:none">
-          <div class="cap-staff-title" id="capStaffTitle"></div>
-          <div class="cap-staff-row" id="capStaffBody"></div>
-        </div>
-
         <div class="cap-sec">■ 전년 동기 비교</div>
-        <div id="capYoyBody" style="font-size:.8rem;color:var(--muted)">불러오는 중…</div>
+        <div id="capYoyBody" style="font-size:.8rem;color:var(--muted);min-height:92px">불러오는 중…</div>
       </div><!-- /capture-card -->
       </div><!-- /capWrap -->
 
@@ -600,9 +603,11 @@ var VENDOR_KEYS=[];
 var FIXED_BRANCH='';
 const SALES = [['카드매출','card'],['현금매출','cash'],['상품권매출','gift']];
 const SALES_IDS = [].concat.apply([],SALES.map(function(x){return [x[1]+'Amt',x[1]+'Cnt'];}));
-// 할인 항목은 모든 브랜드 공통 · 금액 + 건수 고정
-const DISCOUNTS = [['입주사할인','discIpju'],['고객서비스제공','discService'],['블로거서비스','discBlogger'],['기타할인','discEtc']];
-const DISC_IDS = [].concat.apply([],DISCOUNTS.map(function(x){return [x[1],x[1]+'Cnt'];}));
+// 할인 항목은 브랜드마다 편집기에서 설정 (항목마다 금액 + 건수). 기본값은 아래 4종
+var DEFAULT_DISCOUNTS=[{id:'discIpju',name:'입주사할인'},{id:'discService',name:'고객서비스제공'},{id:'discBlogger',name:'블로거서비스'},{id:'discEtc',name:'기타할인'}];
+var DISCOUNTS = DEFAULT_DISCOUNTS.map(function(d){return [d.name,d.id];});
+var DISC_IDS = [];
+var ORDER_ROWS=[],ORDER_TOT=null;
 var DONUT_COLORS=['#112044','#2c4a6e','#c49a3c','#3a6b3a','#7a4a1e','#5a2c6e','#2c7a7a','#a85a8a','#5a7a2c','#4a4a8a'];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function groupDaily(g,d){return g.items.reduce(function(a,x){return a+(Number(d[x[1]])||0);},0);}
@@ -614,7 +619,6 @@ let state = {
   accumulated:null, todayData:null,
   touchTimer:null,
 };
-var staffRowCount = 0;
 var myRecordsCache = [];
 
 window.addEventListener('online',function(){document.getElementById('offlineBar').classList.remove('show')});
@@ -642,7 +646,6 @@ function switchGuide(os){
 window.onload=function(){
   var t=new Date();
   document.getElementById('entryDate').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
-  addStaffRow();
   initConfig();
 };
 
@@ -707,7 +710,10 @@ function applyConfig(cfg){
   bg.innerHTML=(cfg.branches||[]).map(function(b){return '<button class="branch-btn" type="button">'+esc(b)+'</button>';}).join('');
   bg.querySelectorAll('.branch-btn').forEach(function(btn){btn.onclick=function(){selectBranch(btn,btn.textContent);};});
   if((cfg.branches||[]).length===1){FIXED_BRANCH=cfg.branches[0];applyFixedBranch();}
-  // 할인 입력 (금액 + 건수, 공통)
+  // 할인 입력 (금액 + 건수) — 브랜드 설정의 할인 항목
+  var dl=(cfg.discounts&&cfg.discounts.length?cfg.discounts:DEFAULT_DISCOUNTS).filter(function(d){return d.active!==false;});
+  DISCOUNTS=dl.map(function(d){return [d.name,d.id];});
+  DISC_IDS=[].concat.apply([],DISCOUNTS.map(function(x){return [x[1],x[1]+'Cnt'];}));
   document.getElementById('discGrid').innerHTML=DISCOUNTS.map(function(x){
     return '<div class="vendor-grid">'
       +'<div class="form-group"><label>'+x[0]+' 금액</label><div class="unit-wrap"><input type="number" id="'+x[1]+'" placeholder="0" inputmode="numeric" oninput="calcNetSales()"><span class="unit">원</span></div></div>'
@@ -742,73 +748,6 @@ function calcNetSales(){
   document.getElementById('netSalesDisplay').textContent=fmtWon(t-d);
 }
 
-// ── 근무자 ────────────────────────────────────────────────
-function addStaffRow(name,role,status){
-  staffRowCount++;
-  var id=staffRowCount;
-  var row=document.createElement('div');
-  row.className='staff-row';
-  row.id='staffRow-'+id;
-  var statusOptions=['1(근무)','H(반차)','0(휴무)','HY(반차연차)','Y(연차)','훈련'];
-  var roleOptions=['FOH','BOH','PT','일당'];
-  var isPT=(role==='PT');
-  var isDay=(role==='일당');
-  row.innerHTML=
-    '<input type="text" placeholder="이름" value="'+(name||'')+'" class="staff-name">'+
-    '<select class="staff-role" onchange="onRoleChange(this,'+id+')">'+
-      roleOptions.map(function(r){return '<option value="'+r+'"'+(r===(role||'FOH')?' selected':'')+'>'+r+'</option>';}).join('')+
-    '</select>'+
-    (isDay?
-      '<div style="display:flex;flex-direction:column;gap:2px"><div class="pt-label">일당·파출 금액(원)</div><input type="number" class="staff-wage" placeholder="예: 130000" inputmode="numeric" style="padding:5px 8px;font-size:13px"></div>'
-    :!isPT?
-      '<select class="staff-status">'+
-        statusOptions.map(function(s){return '<option value="'+s+'"'+(s===(status||'1(근무)')?' selected':'')+'>'+s+'</option>';}).join('')+
-      '</select>'
-    :
-      '<div style="display:flex;flex-direction:column;gap:2px"><div class="pt-label">시급</div><input type="number" class="staff-wage" placeholder="시급" inputmode="numeric" style="padding:5px 8px;font-size:13px" oninput="calcPTPay('+id+')"></div>'+
-      '<div style="display:flex;flex-direction:column;gap:2px"><div class="pt-label">시간</div><input type="number" class="staff-hours" placeholder="h" inputmode="numeric" style="padding:5px 8px;font-size:13px" step="0.5" oninput="calcPTPay('+id+')"></div>'+
-      '<div class="pt-pay-display" id="ptPay-'+id+'">₩0</div>'
-    )+
-    '<button class="remove-btn" onclick="removeStaffRow('+id+')">✕</button>';
-  if(isPT)row.classList.add('pt-row');
-  if(isDay)row.classList.add('day-row');
-  document.getElementById('staffList').appendChild(row);
-}
-function onRoleChange(sel,id){
-  var row=document.getElementById('staffRow-'+id);
-  var name=row.querySelector('.staff-name').value;
-  row.remove();staffRowCount=id-1;addStaffRow(name,sel.value,'1(근무)');
-}
-function calcPTPay(id){
-  var row=document.getElementById('staffRow-'+id);
-  var w=Number(row.querySelector('.staff-wage').value)||0;
-  var h=Number(row.querySelector('.staff-hours').value)||0;
-  var el=document.getElementById('ptPay-'+id);
-  if(el)el.textContent='₩'+((w*h).toLocaleString('ko-KR'));
-}
-function removeStaffRow(id){var el=document.getElementById('staffRow-'+id);if(el)el.remove();}
-function getStaffData(){
-  var rows=document.querySelectorAll('#staffList .staff-row');
-  var result=[];
-  rows.forEach(function(row){
-    var name=row.querySelector('.staff-name').value.trim();
-    var role=row.querySelector('.staff-role').value;
-    if(!name)return;
-    if(role==='일당'){
-      var amt=Number(row.querySelector('.staff-wage')?row.querySelector('.staff-wage').value:0)||0;
-      result.push({name:name,role:'일당',status:'일당',wage:amt,hours:1,pay:amt});
-    }else if(role==='PT'){
-      var w=Number(row.querySelector('.staff-wage')?row.querySelector('.staff-wage').value:0)||0;
-      var h=Number(row.querySelector('.staff-hours')?row.querySelector('.staff-hours').value:0)||0;
-      result.push({name:name,role:'PT',status:'PT',wage:w,hours:h,pay:w*h});
-    }else{
-      var s=row.querySelector('.staff-status')?row.querySelector('.staff-status').value:'1(근무)';
-      result.push({name:name,role:role,status:s});
-    }
-  });
-  return result;
-}
-
 // ── STEP 1 제출 ───────────────────────────────────────────
 function submitStep1(){
   var branch=document.getElementById('branchVal').value;
@@ -833,7 +772,6 @@ function submitStep1(){
     discount:discountNum,
     netSales:totalSalesNum-discountNum,
     note:document.getElementById('noteInput').value.trim(),
-    staffList:getStaffData(),
   };
   Object.keys(disc).forEach(function(k){state.todayData[k]=disc[k];});
   SALES_IDS.forEach(function(k){state.todayData[k]=Number(document.getElementById(k).value)||0;});
@@ -916,16 +854,6 @@ function renderStep2(){
   document.getElementById('s2TotalOrder').textContent=fmtWon(acc.totalOrderAmt);
   document.getElementById('s2CostRate').textContent=acc.costRate+'%';
 
-  // 인력 보고
-  var sEl=document.getElementById('chk-staff');
-  if(d.staffList&&d.staffList.length>0){
-    sEl.innerHTML=d.staffList.map(function(s){
-      return '<div class="staff-check-item"><span>'+s.name+'</span><span style="color:var(--accent2)">'+s.role+' · '+(s.role==='PT'?s.hours+'시간 / ₩'+s.pay.toLocaleString():s.role==='일당'?'₩'+(s.pay||0).toLocaleString():s.status)+'</span></div>';
-    }).join('');
-  }else{
-    sEl.innerHTML='<div style="font-size:.8rem;color:var(--muted)">입력된 근무자 없음</div>';
-  }
-
   // 특이사항
   var noteEl=document.getElementById('chk-note');
   noteEl.textContent=d.note||'(없음)';
@@ -958,26 +886,27 @@ function renderStep3(){
     return '<div class="cap-line"><span>'+x[0]+'</span><span><span class="cv">'+fmtWon(d[x[1]+'Amt'])+'</span><span class="cnt">'+(Number(d[x[1]+'Cnt'])||0)+'건</span></span></div>';
   }).join('');
   document.getElementById('cap-totalSales').textContent=fmtWon(d.totalSales);
-  document.getElementById('cap-discRows').innerHTML=DISCOUNTS.map(function(x){
-    return '<div class="cap-line"><span>'+x[0]+'</span><span><span class="cv">'+fmtWon(d[x[1]])+'</span><span class="cnt">'+(Number(d[x[1]+'Cnt'])||0)+'건</span></span></div>';
-  }).join('');
+  // 할인 항목이 많은 브랜드는 그날 사용한 항목만 이미지에 표시 (카드 높이 유지)
+  var dRows=DISCOUNTS.filter(function(x){return DISCOUNTS.length<=4||Number(d[x[1]])>0||Number(d[x[1]+'Cnt'])>0;});
+  document.getElementById('cap-discRows').innerHTML=dRows.map(function(x){
+    return '<div class="cap-line"><span>'+esc(x[0])+'</span><span><span class="cv">'+fmtWon(d[x[1]])+'</span><span class="cnt">'+(Number(d[x[1]+'Cnt'])||0)+'건</span></span></div>';
+  }).join('')||'<div class="cap-line"><span style="color:var(--muted)">할인 없음</span></div>';
   document.getElementById('cap-discount').textContent=fmtWon(d.discount);
   document.getElementById('cap-netSales').textContent=fmtWon(d.netSales);
 
   // ■ 발주금액 (당일 / 당월 누적) — 업체별 세로 배열
   var salesAcc=Number(acc.totalSales)||0;
   function pct(v){return salesAcc>0?(v/salesAcc*100).toFixed(1)+'%':'-';}
-  var dayTot=0,accSum=0,rowsHtml='';
+  var dayTot=0,accSum=0;ORDER_ROWS=[];
   GROUPS.forEach(function(g){
     var dv=groupDaily(g,d),av=groupAcc(g,acc);dayTot+=dv;accSum+=av;
-    var sub=g.items.length>1?'<span class="os"> ('+g.items.map(function(x){return esc(x[0])+' '+(Number(d[x[1]])||0).toLocaleString();}).join(', ')+')</span>':'';
-    rowsHtml+='<tr><td class="l">'+esc(g.name)+sub+'</td><td>'+fmtWon(dv)+'</td><td>'+fmtWon(av)+'</td><td>'+pct(av)+'</td></tr>';
+    var sub=g.items.length>1?g.items.map(function(x){return esc(x[0])+' '+(Number(d[x[1]])||0).toLocaleString();}).join(', '):'';
+    ORDER_ROWS.push({name:g.name,sub:sub,dv:dv,av:av,pct:pct(av)});
   });
   var oldAcc=Math.max(0,(Number(acc.totalOrderAmt)||0)-accSum);   // 이 앱 목록에 없는 업체·옛 입력분
-  if(oldAcc>0){accSum+=oldAcc;rowsHtml+='<tr><td class="l">기타·기존 입력분</td><td>-</td><td>'+fmtWon(oldAcc)+'</td><td>'+pct(oldAcc)+'</td></tr>';}
+  if(oldAcc>0){accSum+=oldAcc;ORDER_ROWS.push({name:'기타·기존 입력분',sub:'',dv:null,av:oldAcc,pct:pct(oldAcc)});}
   var accTotal=Number(acc.totalOrderAmt)||accSum;
-  rowsHtml+='<tr class="tot"><td class="l">합계</td><td>'+fmtWon(dayTot)+'</td><td>'+fmtWon(accTotal)+'</td><td>'+acc.costRate+'%</td></tr>';
-  document.getElementById('cap-orderBody').innerHTML=rowsHtml;
+  ORDER_TOT={dv:dayTot,av:accTotal,pct:acc.costRate+'%'};
 
   // ■ 당월 누적
   document.getElementById('cap-accSales').textContent=fmtWon(acc.totalSales);
@@ -989,7 +918,7 @@ function renderStep3(){
   if(d.note){noteEl.textContent='📝 '+d.note;noteEl.style.display='block';}
   else noteEl.style.display='none';
 
-  renderCapStaff(d.staffList,state.branch,state.entryDate);
+  document.getElementById('capOrderWrap').innerHTML=orderTableHtml(ORDER_ROWS,1,false);
   loadCapYoy();
   fitCapture();
 }
@@ -1000,7 +929,11 @@ function drawDonut(acc){
   var segs=GROUPS.map(function(g,i){return {name:g.name,val:groupAcc(g,acc),color:DONUT_COLORS[i%DONUT_COLORS.length]};});
   var other=Math.max(0,(Number(acc.totalOrderAmt)||0)-segs.reduce(function(a,x){return a+x.val;},0));
   if(other>0)segs.push({name:'기타·기존 입력분',val:other,color:'#8a8a8a'});
-  segs=segs.filter(function(x){return x.val>0;});
+  segs=segs.filter(function(x){return x.val>0;}).sort(function(a,b){return b.val-a.val;});
+  if(segs.length>8){   // 범례가 길어져 카드가 늘어나지 않도록 상위 7곳 + 그 외
+    var rest=segs.slice(7),sum=rest.reduce(function(a,x){return a+x.val;},0);
+    segs=segs.slice(0,7).concat([{name:'그 외 '+rest.length+'곳',val:sum,color:'#8a8a8a'}]);
+  }
   var total=segs.reduce(function(a,x){return a+x.val;},0);
   var cv=document.getElementById('capDonut'),ctx=cv.getContext('2d');
   var W=cv.width,c=W/2,R=W/2-6,r=R*0.58;
@@ -1025,9 +958,35 @@ function drawDonut(acc){
 }
 // 캡쳐카드는 고정폭(640px)으로 디자인하고 화면 폭에 맞춰 축소해서 보여준다
 var CAP_W=640;
+// 카드 최대 높이(px, 640px 기준) — 근무자 보고란이 있던 기존 카드 크기. 발주업체가 많으면
+// 발주표 글자·여백을 줄이고, 그래도 넘으면 2단으로 나눠 이 높이를 넘지 않게 맞춘다.
+var CAP_MAX_H=1070;
+var CAP_LEVELS=[[0,1],[1,1],[2,1],[2,2],[3,2],[4,2],[5,2]];   // [밀도단계, 표 단수]
+function n0(v){return Number(v||0).toLocaleString('ko-KR');}
+function orderTableHtml(rows,cols,compact){
+  function money(v){return v==null?'-':(compact?n0(v):fmtWon(v));}
+  function tr(r){return '<tr><td class="l">'+esc(r.name)+(r.sub&&!compact?'<span class="os"> ('+r.sub+')</span>':'')+'</td><td>'+money(r.dv)+'</td><td>'+money(r.av)+'</td><td>'+r.pct+'</td></tr>';}
+  var head='<thead><tr><th class="l">업체</th><th>당일 발주</th><th>당월 누적</th><th>원가율</th></tr></thead>';
+  var tot='<tr class="tot"><td class="l">합계</td><td>'+money(ORDER_TOT.dv)+'</td><td>'+money(ORDER_TOT.av)+'</td><td>'+ORDER_TOT.pct+'</td></tr>';
+  if(!rows.length)return '<table class="cap-otable">'+head+'<tbody>'+tot+'</tbody></table>';
+  if(cols===1)return '<table class="cap-otable">'+head+'<tbody>'+rows.map(tr).join('')+tot+'</tbody></table>';
+  var half=Math.ceil(rows.length/2);
+  return '<div class="cap-o2"><table class="cap-otable">'+head+'<tbody>'+rows.slice(0,half).map(tr).join('')+'</tbody></table>'
+    +'<table class="cap-otable">'+head+'<tbody>'+rows.slice(half).map(tr).join('')+'</tbody></table></div>'
+    +'<table class="cap-otable cap-otot"><tbody>'+tot+'</tbody></table>';
+}
 function fitCapture(){
   var wrap=document.getElementById('capWrap'),card=document.getElementById('capture-card');
   if(!wrap||!card)return;
+  var ow=document.getElementById('capOrderWrap');
+  if(ow&&ORDER_TOT&&card.offsetHeight>0){   // 화면에 보일 때만 높이를 재서 맞춘다
+    for(var i=0;i<CAP_LEVELS.length;i++){
+      var lv=CAP_LEVELS[i];
+      card.className='d'+lv[0];
+      ow.innerHTML=orderTableHtml(ORDER_ROWS,lv[1],lv[1]===2);
+      if(card.offsetHeight<=CAP_MAX_H)break;
+    }
+  }
   var sc=Math.min(1,wrap.clientWidth/CAP_W);
   card.style.transform='scale('+sc+')';
   wrap.style.height=Math.ceil(card.offsetHeight*sc)+'px';
@@ -1066,28 +1025,6 @@ function renderCapYoy(res){
     +'</tbody></table>'
     +'<div style="font-size:.65rem;color:var(--muted);margin-top:4px;text-align:right">'+res.curYear+'년 vs '+res.preYear+'년 '+res.month+'월 1~'+res.day+'일</div>';
   document.getElementById('capYoyBody').innerHTML=tbl;
-  fitCapture();
-}
-
-// ── 근무자 보고 ───────────────────────────────────────────
-function renderCapStaff(staffData,branch,entryDate){
-  var working=staffData?staffData.filter(function(s){return s.status==='1(근무)'||s.status==='H(반차)'||s.status==='HY(반차연차)';}) : [];
-  var pt=staffData?staffData.filter(function(s){return s.role==='PT';}) : [];
-  var dayw=staffData?staffData.filter(function(s){return s.role==='일당';}) : [];
-  if(working.length===0&&pt.length===0&&dayw.length===0){document.getElementById('capStaffSection').style.display='none';return;}
-  var parts=String(entryDate).split('-');
-  var dateLabel=parts[0].slice(2)+'년'+parts[1]+'월'+parts[2]+'일';
-  document.getElementById('capStaffTitle').textContent='['+branch+' '+dateLabel+' 근무자보고]';
-  var foh=working.filter(function(s){return s.role==='FOH';});
-  var boh=working.filter(function(s){return s.role==='BOH';});
-  function fmt(arr){return arr.map(function(s){return s.name+'('+s.status.split('(')[0]+')'}).join(', ');}
-  var html='';
-  if(foh.length>0)html+='<div><b>FOH</b> : '+fmt(foh)+'</div>';
-  if(boh.length>0)html+='<div><b>BOH</b> : '+fmt(boh)+'</div>';
-  if(pt.length>0)html+='<div><b>PT</b> : '+pt.map(function(s){return s.name;}).join(', ')+'</div>';
-  if(dayw.length>0)html+='<div><b>일당·파출</b> : '+dayw.map(function(s){return s.name;}).join(', ')+'</div>';
-  document.getElementById('capStaffBody').innerHTML=html;
-  document.getElementById('capStaffSection').style.display='block';
   fitCapture();
 }
 
@@ -1288,7 +1225,7 @@ function startEdit(record) {
   var hasDetail = DISCOUNTS.some(function(x){return Number(record[x[1]])>0;});
   DISCOUNTS.forEach(function(x){document.getElementById(x[1]).value = record[x[1]] || 0;document.getElementById(x[1]+'Cnt').value = record[x[1]+'Cnt'] || 0;});
   // 옛 기록(할인 세부 없음)은 총 할인액을 '기타할인'으로 옮겨 담는다
-  if(!hasDetail && Number(record.discount)>0) document.getElementById('discEtc').value = record.discount;
+  if(!hasDetail && Number(record.discount)>0){var ee=document.getElementById('discEtc')||document.getElementById(DISCOUNTS[DISCOUNTS.length-1][1]);if(ee)ee.value = record.discount;}
   calcNetSales();
 
   // 발주
@@ -1297,37 +1234,6 @@ function startEdit(record) {
   // 특이사항
   document.getElementById('noteInput').value  = record.note || '';
 
-  // 근무자 목록 복원
-  restoreStaffList(record.staffList);
-}
-
-// ── 근무자 목록 UI 복원 (수정 모드 진입 시) ─────────────────────
-function restoreStaffList(staffList) {
-  document.getElementById('staffList').innerHTML = '';
-  staffRowCount = 0;
-  if (!staffList || staffList.length === 0) {
-    addStaffRow();
-    return;
-  }
-  staffList.forEach(function(s) {
-    addStaffRow(s.name, s.role, s.status);
-    if (s.role === '일당') {
-      var rowD = document.getElementById('staffRow-' + staffRowCount);
-      var wd = rowD ? rowD.querySelector('.staff-wage') : null;
-      if (wd) wd.value = s.wage || s.pay || '';
-    }
-    if (s.role === 'PT') {
-      var id = staffRowCount;
-      var row = document.getElementById('staffRow-' + id);
-      if (row) {
-        var wageEl = row.querySelector('.staff-wage');
-        var hoursEl = row.querySelector('.staff-hours');
-        if (wageEl)  wageEl.value  = s.wage  || '';
-        if (hoursEl) hoursEl.value = s.hours || '';
-        calcPTPay(id);
-      }
-    }
-  });
 }
 
 function selectBranchByName(name) {
@@ -1366,7 +1272,6 @@ function resetApp(){
   document.getElementById('noteInput').value='';
   document.getElementById('branchVal').value='';
   document.querySelectorAll('.branch-btn').forEach(function(b){b.classList.remove('selected');});
-  document.getElementById('staffList').innerHTML='';staffRowCount=0;addStaffRow();
   historyVisible=false;
   var t=new Date();
   document.getElementById('entryDate').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
@@ -1459,16 +1364,21 @@ function applyPurchase(){
 
 // 매출: POS 마감 → 카드/현금/상품권 + 할인
 function mapDisc(label){
-  var l=String(label||'');
-  if(/입주/.test(l))return 'discIpju';
-  if(/블로/.test(l))return 'discBlogger';
-  if(/서비스|고객/.test(l))return 'discService';
-  return 'discEtc';
+  var l=String(label||'').replace(/\s/g,'');
+  var i,n;
+  for(i=0;i<DISCOUNTS.length;i++){n=DISCOUNTS[i][0].replace(/\s/g,'');if(n&&l&&(l.indexOf(n)>=0||(l.length>=2&&n.indexOf(l)>=0)))return DISCOUNTS[i][1];}
+  function has(id){return DISCOUNTS.some(function(x){return x[1]===id;});}
+  if(/입주/.test(l)&&has('discIpju'))return 'discIpju';
+  if(/블로/.test(l)&&has('discBlogger'))return 'discBlogger';
+  if(/서비스|고객/.test(l)&&has('discService'))return 'discService';
+  if(has('discEtc'))return 'discEtc';
+  for(i=0;i<DISCOUNTS.length;i++)if(/기타/.test(DISCOUNTS[i][0]))return DISCOUNTS[i][1];
+  return DISCOUNTS.length?DISCOUNTS[DISCOUNTS.length-1][1]:'';
 }
 function showSalesReview(){
   var d=scanResult||{},pm=d.payments||{};
   var disc={};DISCOUNTS.forEach(function(x){disc[x[1]]={a:0,c:0};});
-  (d.discounts||[]).forEach(function(r){var k=mapDisc(r.label);disc[k].a+=nz(r.amount);disc[k].c+=nz(r.count);});
+  (d.discounts||[]).forEach(function(r){var k=mapDisc(r.label);if(!disc[k])return;disc[k].a+=nz(r.amount);disc[k].c+=nz(r.count);});
   function pay(k,label){var o=pm[k]||{};return '<div class="scan-grid"><div><div class="scan-lab">'+label+' 금액</div><input type="number" id="sc_'+k+'A" value="'+nz(o.amount)+'" inputmode="numeric" oninput="calcScanSum()"></div><div><div class="scan-lab">'+label+' 건수</div><input type="number" id="sc_'+k+'C" value="'+nz(o.count)+'" inputmode="numeric"></div></div>';}
   var dh=DISCOUNTS.map(function(x){return '<div class="scan-grid"><div><div class="scan-lab">'+x[0]+' 금액</div><input type="number" id="sc_'+x[1]+'" value="'+disc[x[1]].a+'" inputmode="numeric" oninput="calcScanSum()"></div><div><div class="scan-lab">'+x[0]+' 건수</div><input type="number" id="sc_'+x[1]+'Cnt" value="'+disc[x[1]].c+'" inputmode="numeric"></div></div>';}).join('');
   var labels=(d.discounts||[]).map(function(r){return esc(r.label)+' '+nz(r.amount).toLocaleString()+'원('+nz(r.count)+'건)';}).join(', ');
