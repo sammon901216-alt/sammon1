@@ -866,7 +866,7 @@ function submitStep1(){
   saveWithRetry('saveRecord',{data:state.todayData},'저장 중')
     .then(function(res){
       hideLoading();
-      if(!res.success){showToast('오류: '+res.error);return;}
+      if(!res.success){if(res.duplicate){handleDuplicate(res);return;}showToast('오류: '+res.error);return;}
       state.recordId=res.recordId;
       state.accumulated=res.accumulated;
       clearLocalDraft();sharedDraft={has:false,updatedAt:'',savedBy:'',data:null};
@@ -1186,15 +1186,15 @@ function renderHistory(rows){
   if(historyCache.length===0){el.innerHTML='<p style="color:var(--muted);font-size:.82rem;text-align:center;padding:20px 0">기록이 없습니다.</p>';return;}
   el.innerHTML=historyCache.map(function(r,idx){
     var rate=r.netSales>0?((r.dailyOrderTotal/r.netSales)*100).toFixed(1)+'%':'—';
-    return '<div class="history-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="hi-date">'+esc(r.entryDate)+' · '+esc(r.userName)+'</div>'+(r.editable?'<button class="btn-edit-sm" onclick="startEditHistory('+idx+')">수정</button>':'<span style="font-size:.7rem;color:var(--muted)">🔒 기간 지남</span>')+'</div><div class="hi-sales">'+fmtWon(r.totalSales)+'</div><div class="hi-cost">당일 원가율 '+rate+' | 발주합계 '+fmtWon(r.dailyOrderTotal)+'</div>'+(r.note?'<div style="font-size:.72rem;color:var(--muted);margin-top:4px">📌 '+esc(r.note)+'</div>':'')+'</div>';
+    return '<div class="history-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="hi-date">'+esc(r.entryDate)+' · '+esc(r.userName)+'</div>'+(r.editable?'<span style="display:flex;gap:6px"><button class="btn-edit-sm" onclick="startEditHistory('+idx+')">수정</button><button class="btn-del-sm" onclick="deleteHistory('+idx+')">삭제</button></span>':'<span style="font-size:.7rem;color:var(--muted)">🔒 기간 지남</span>')+'</div><div class="hi-sales">'+fmtWon(r.totalSales)+'</div><div class="hi-cost">당일 원가율 '+rate+' | 발주합계 '+fmtWon(r.dailyOrderTotal)+'</div>'+(r.note?'<div style="font-size:.72rem;color:var(--muted);margin-top:4px">📌 '+esc(r.note)+'</div>':'')+'</div>';
   }).join('');
 }
 var editorName=null,editCtx=null;
-function startEditHistory(idx){
+function startEditHistory(idx,skipConfirm){
   var h=historyCache[idx];
   if(!h||!h.editable){showToast('수정 가능 기간이 지난 기록이에요.');return;}
   if(!state.userName){showToast('사용자명을 먼저 입력해 주세요.');return;}
-  if(!confirm(h.entryDate+' · '+h.userName+' 님이 작성한 기록을 수정할까요?\n수정하면 수정자('+state.userName+')와 변경 내용이 이력에 남아요.'))return;
+  if(!skipConfirm&&!confirm(h.entryDate+' · '+h.userName+' 님이 작성한 기록을 수정할까요?\n수정하면 수정자('+state.userName+')와 변경 내용이 이력에 남아요.'))return;
   showLoading('기록 불러오는 중…');
   callAPI('getRecord',{recordId:h.recordId}).then(function(res){
     hideLoading();
@@ -1209,6 +1209,26 @@ function startEditHistory(idx){
 function endEditCtx(keepDate){
   if(editCtx){state.userName=editorName||editCtx.user;if(!keepDate)state.entryDate=editCtx.date;}
   editorName=null;editCtx=null;
+}
+// 히스토리에서 삭제 (최근 5일 이내만, 이력에 남음)
+function deleteHistory(idx){
+  var h=historyCache[idx];
+  if(!h||!h.editable){showToast('삭제 가능 기간이 지난 기록이에요.');return;}
+  if(!state.userName){showToast('사용자명을 먼저 입력해 주세요.');return;}
+  if(!confirm(h.entryDate+' · '+h.userName+' 님의 일보를 삭제할까요?\n삭제하면 매출에서 빠지고, 삭제자('+state.userName+')가 이력에 남아요.'))return;
+  showLoading('삭제 중…');
+  callAPI('deleteByRecordId',{recordId:h.recordId,editor:state.userName}).then(function(res){
+    hideLoading();
+    if(!res.success){showToast('삭제 오류: '+res.error);return;}
+    showToast('삭제했어요.');loadHistory(false);
+  }).catch(function(e){hideLoading();showToast('오류: '+e.message);});
+}
+// 같은 날짜 일보가 이미 있을 때: 새로 저장하지 않고 기존 기록 수정으로 안내
+function handleDuplicate(res){
+  if(confirm(res.error+'\n\n새로 또 저장하면 매출이 두 번 잡혀요.\n[확인]을 누르면 저장된 일보를 불러와 수정할 수 있어요.\n(지금 입력한 내용은 저장된 내용으로 바뀌어요)')){
+    historyCache=[{recordId:res.existingRecordId,editable:true,entryDate:res.existingDate,userName:res.existingUser}];
+    startEditHistory(0,true);
+  }
 }
 
 
