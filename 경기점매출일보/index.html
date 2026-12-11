@@ -186,7 +186,7 @@ textarea{resize:vertical;min-height:70px}
 .cap-legend div{display:flex;align-items:center;gap:5px;white-space:nowrap}
 .cap-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0}
 .cap-legend b{margin-left:auto;font-family:var(--font-serif);padding-left:6px}
-.capture-note{font-size:.88rem;color:var(--muted);line-height:1.5;margin-top:6px;padding-top:5px;border-top:1px dashed var(--border)}
+.capture-note{white-space:pre-wrap;word-break:break-all;font-size:.88rem;color:var(--muted);line-height:1.5;margin-top:6px;padding-top:5px;border-top:1px dashed var(--border)}
 #capYoyBody .yoy-table{font-size:.88rem;margin-top:0}
 #capYoyBody .yoy-table th{font-size:.78rem;padding:3px 5px}
 #capYoyBody .yoy-table td{padding:3px 5px;white-space:nowrap;font-size:.88rem}
@@ -991,8 +991,8 @@ function renderStep3(){
   drawDonut(acc);
 
   var noteEl=document.getElementById('capNote');
-  if(d.note){noteEl.textContent='📝 '+d.note;noteEl.style.display='block';}
-  else noteEl.style.display='none';
+  if(d.note&&String(d.note).trim()){noteEl.removeAttribute('data-full');noteEl.textContent='📝 '+String(d.note).trim();noteEl.style.display='block';fitNoteBox();}
+  else{noteEl.removeAttribute('data-full');noteEl.style.display='none';}
 
   renderCapStaff(d.staffList,state.branch,state.entryDate);
   loadCapYoy();
@@ -1030,9 +1030,24 @@ function drawDonut(acc){
 }
 // 캡쳐카드는 고정폭(640px)으로 디자인하고 화면 폭에 맞춰 축소해서 보여준다
 var CAP_W=640;
+var CAP_NOTE_LINES=2;   // 특이사항은 일보 이미지에 2줄까지만 보여주고(넘치면 … 처리), 전체 내용은 히스토리에서 확인
+// html2canvas는 line-clamp를 못 쓰므로 글자 수를 직접 잘라 '…'를 붙인다
+function fitNoteBox(){
+  var box=document.getElementById('capNote');if(!box||box.style.display==='none')return;
+  var full=box.getAttribute('data-full');if(full===null){full=box.textContent;box.setAttribute('data-full',full);}
+  box.textContent='가';var h1=box.offsetHeight;
+  box.textContent='가\n가';var h2=box.offsetHeight;
+  var limit=h1+(h2-h1)*(CAP_NOTE_LINES-1)+1;
+  box.textContent=full;
+  if(box.offsetHeight<=limit||h1===0)return;   // h1==0: 아직 화면에 안 보이는 상태라 높이를 못 잼
+  var lo=0,hi=full.length;
+  while(lo<hi){var mid=Math.ceil((lo+hi)/2);box.textContent=full.slice(0,mid).replace(/\s+$/,'')+'…';if(box.offsetHeight<=limit)lo=mid;else hi=mid-1;}
+  box.textContent=full.slice(0,lo).replace(/\s+$/,'')+'…';
+}
 function fitCapture(){
   var wrap=document.getElementById('capWrap'),card=document.getElementById('capture-card');
   if(!wrap||!card)return;
+  if(card.offsetHeight>0)fitNoteBox();   // 화면에 보일 때 특이사항 2줄 맞춤
   var sc=Math.min(1,wrap.clientWidth/CAP_W);
   card.style.transform='scale('+sc+')';
   wrap.style.height=Math.ceil(card.offsetHeight*sc)+'px';
@@ -1413,6 +1428,7 @@ function goStep(n){
   for(var i=1;i<=3;i++){var d=document.getElementById('sd'+i);d.classList.remove('active','done');if(i<n)d.classList.add('done');if(i===n)d.classList.add('active');}
   for(var j=1;j<=2;j++)document.getElementById('sl'+j).classList.toggle('done',j<n);
   window.scrollTo({top:0,behavior:'smooth'});
+  if(n===3)setTimeout(fitCapture,0);   // 화면에 나타난 뒤 특이사항 줄 수를 다시 맞춘다
 }
 
 // ── 리셋 ──────────────────────────────────────────────────
