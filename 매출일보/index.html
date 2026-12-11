@@ -82,6 +82,7 @@ textarea{resize:vertical;min-height:70px}
 .staff-list{display:flex;flex-direction:column;gap:8px}
 .staff-row{display:grid;grid-template-columns:1fr 80px 1fr;gap:6px;align-items:center;background:#faf7f2;border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px}
 .staff-row.pt-row{grid-template-columns:1fr 60px 70px 70px 80px}
+.staff-row.day-row{grid-template-columns:1fr 60px 1fr 30px}
 .staff-row input[type=text],.staff-row input[type=number]{padding:7px 10px;font-size:15px}
 .staff-row select{padding:7px 6px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;color:var(--text);-webkit-appearance:none;appearance:none;text-align:center}
 .remove-btn{background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:4px;line-height:1;justify-self:end}
@@ -98,6 +99,24 @@ textarea{resize:vertical;min-height:70px}
 .btn-submit{background:var(--accent2);color:#fff;border:1px solid #1a3352}
 .btn-secondary{background:var(--surface);color:var(--accent2);border:1px solid var(--accent2)}
 .btn-warn{background:#b85c00;color:#fff;border:1px solid #8a4200}
+.draft-status{padding:9px 12px;border-radius:8px;background:#f1ece1;color:#6b5d48;font-size:.88rem;line-height:1.4}
+.draft-status.has{background:#f6e7bd;border:1px solid #d8bd7a;color:#4a3a10;font-weight:600}
+.draft-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.draft-btns .btn{flex:1;min-width:140px;margin:0}
+.draft-btns .btn:disabled{opacity:.45}
+.draft-hint{font-size:.76rem;color:var(--muted);margin-top:8px;line-height:1.5}
+.help-btn{margin-top:10px;margin-left:6px;padding:6px 16px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:20px;font-family:var(--font-sans);font-size:.78rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.help-modal{display:none;position:fixed;inset:0;background:rgba(17,32,68,.55);z-index:1000;align-items:flex-end;justify-content:center}
+.help-modal.show{display:flex}
+.help-sheet{background:#faf6ee;border-radius:16px 16px 0 0;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.help-sheet h3{font-family:var(--font-serif);font-size:1rem;margin-bottom:4px}
+.help-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.help-chip{padding:6px 12px;border:1px solid #cfd3dc;border-radius:16px;font-size:.76rem;background:#fff;cursor:pointer}
+.help-ans{background:#f1ece1;border-radius:10px;padding:12px;font-size:.84rem;line-height:1.7;white-space:pre-wrap;margin:8px 0}
+.help-diag{font-size:.74rem;line-height:1.7;color:var(--muted);margin:6px 0}
+.help-sheet textarea{width:100%;min-height:84px;padding:10px;border:1px solid #cfd3dc;border-radius:10px;font-family:inherit;font-size:.9rem;background:#fffdf8}
+.loading-help{margin-top:6px;padding:8px 18px;background:#223;color:#fff;border:none;border-radius:20px;font-size:.8rem;display:none;cursor:pointer}
+.disc-total-row.gross span:first-child{font-weight:700}
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 
 /* STEP2 점검 */
@@ -167,7 +186,7 @@ textarea{resize:vertical;min-height:70px}
 .cap-legend div{display:flex;align-items:center;gap:5px;white-space:nowrap}
 .cap-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0}
 .cap-legend b{margin-left:auto;font-family:var(--font-serif);padding-left:6px}
-.capture-note{font-size:.88rem;color:var(--muted);line-height:1.5;margin-top:6px;padding-top:5px;border-top:1px dashed var(--border)}
+.capture-note{white-space:pre-wrap;word-break:break-all;font-size:.88rem;color:var(--muted);line-height:1.5;margin-top:6px;padding-top:5px;border-top:1px dashed var(--border)}
 #capYoyBody .yoy-table{font-size:.88rem;margin-top:0}
 #capYoyBody .yoy-table th{font-size:.78rem;padding:3px 5px}
 #capYoyBody .yoy-table td{padding:3px 5px;white-space:nowrap;font-size:.88rem}
@@ -272,6 +291,23 @@ textarea{resize:vertical;min-height:70px}
   border:none;border-radius:var(--radius);font-size:.75rem;cursor:pointer;
 }
 
+.scan-btn{display:block;width:100%;padding:11px;margin:0 0 14px;background:#fff;color:var(--accent);border:1.5px dashed var(--accent);border-radius:var(--radius);font-family:var(--font-sans);font-size:.88rem;font-weight:500;cursor:pointer}
+.scan-btn:active{background:#f3ece0}
+.pos-ref{font-size:.74rem;background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius);padding:8px 10px;margin:0 0 10px;line-height:1.6;color:#8a5a00}
+.scan-modal{display:none;position:fixed;inset:0;background:rgba(42,32,21,.55);z-index:450;align-items:flex-end;justify-content:center}
+.scan-modal.show{display:flex}
+.scan-sheet{background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:18px 16px calc(18px + var(--sab))}
+.scan-sheet h3{font-family:var(--font-serif);font-size:1rem;color:var(--accent);margin-bottom:4px}
+.scan-sub{font-size:.74rem;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.scan-row{border:1px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:8px;background:#faf7f2}
+.scan-row .sr-top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;margin-bottom:6px;gap:6px}
+.scan-row select,.scan-row input{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:15px;background:#fff;font-family:var(--font-sans)}
+.scan-row input[type=number]{text-align:right}
+.scan-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.scan-lab{font-size:.7rem;color:var(--muted);margin:4px 0 2px}
+.scan-badge{font-size:.66rem;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.sb-high{background:#e1f2e1;color:#2e6b2e}.sb-medium{background:#fff3cd;color:#8a6d00}.sb-low{background:#fde0dc;color:#a12a1a}
+.scan-note{font-size:.72rem;color:#b85c00;margin-top:4px;line-height:1.5}
 .hidden{display:none !important}
 .mt-8{margin-top:8px}.mt-12{margin-top:12px}
 </style>
@@ -279,7 +315,8 @@ textarea{resize:vertical;min-height:70px}
 <body>
 
 <div class="offline-bar" id="offlineBar">📡 오프라인 상태입니다.</div>
-<div class="loading-overlay" id="loading"><div class="spinner"></div><div class="loading-text" id="loadingText">잠시만 기다려 주세요…</div></div>
+<div class="loading-overlay" id="loading"><div class="spinner"></div><div class="loading-text" id="loadingText">잠시만 기다려 주세요…</div><button class="loading-help" id="loadingHelp" onclick="openHelp(true)">오래 걸리나요? 🛟 문제 해결</button></div>
+<div class="help-modal" id="helpModal"><div class="help-sheet" id="helpSheet"></div></div>
 <div class="toast" id="toast"></div>
 
 <!-- 설치 모달 -->
@@ -321,7 +358,7 @@ textarea{resize:vertical;min-height:70px}
 <header class="app-header">
   <h1>🍽 매출일보</h1>
   <div class="subtitle">日別 売上 日報 システム</div>
-  <button class="install-btn" id="installBtn" onclick="showInstallGuide()">📲 앱으로 설치</button>
+  <button class="install-btn" id="installBtn" onclick="showInstallGuide()">📲 앱으로 설치</button><button class="help-btn" onclick="openHelp()">🛟 문제 해결</button>
 </header>
 
 <!-- 스텝 인디케이터 -->
@@ -365,6 +402,18 @@ textarea{resize:vertical;min-height:70px}
     </div>
   </div>
 
+  <div class="card" id="draftCard">
+    <div class="card-header">💾 임시저장 (오픈 · 마감 공유)</div>
+    <div class="card-body">
+      <div class="draft-status" id="draftStatus">기입일을 선택하면 임시저장 여부를 확인해요.</div>
+      <div class="draft-btns">
+        <button type="button" class="btn btn-secondary" id="draftLoadBtn" onclick="loadSharedDraft()" disabled>📂 불러오기</button>
+        <button type="button" class="btn btn-secondary" onclick="saveSharedDraft()">💾 임시저장</button>
+      </div>
+      <div class="draft-hint">오전에 입고(발주)와 근무자만 입력해 임시저장해 두면, 마감 담당자가 <b>불러오기</b>로 이어서 매출만 입력해 제출할 수 있어요. 제출하면 임시저장은 자동으로 지워져요.</div>
+    </div>
+  </div>
+
   <div class="card">
     <div class="card-header">👥 근무자 현황</div>
     <div class="card-body">
@@ -393,7 +442,8 @@ textarea{resize:vertical;min-height:70px}
         <div class="form-group"><label>상품권매출 건수</label><div class="unit-wrap"><input type="number" id="giftCnt" placeholder="0" inputmode="numeric"><span class="unit">건</span></div></div>
       </div>
       <input type="hidden" id="totalSales">
-      <div class="disc-total-row"><span>총매출 합계</span><span id="totalSalesDisplay">0원</span></div>
+      <div id="posRef" class="pos-ref hidden"></div>
+      <div class="disc-total-row"><span>결제 합계</span><span id="totalSalesDisplay">0원</span></div>
       <div class="sub-title">🏷 할인 내역</div>
       <div class="vendor-grid">
         <div class="form-group"><label>입주사할인</label><div class="unit-wrap"><input type="number" id="discIpju" placeholder="0" inputmode="numeric" oninput="calcNetSales()"><span class="unit">원</span></div></div>
@@ -402,8 +452,9 @@ textarea{resize:vertical;min-height:70px}
         <div class="form-group"><label>기타할인</label><div class="unit-wrap"><input type="number" id="discEtc" placeholder="0" inputmode="numeric" oninput="calcNetSales()"><span class="unit">원</span></div></div>
       </div>
       <div class="disc-total-row"><span>할인 합계</span><span id="discTotalDisplay">0원</span></div>
+      <div class="disc-total-row gross"><span>총매출 <small style="font-weight:400;color:var(--muted)">(결제 + 할인)</small></span><span id="grossDisplay">0원</span></div>
       <div class="net-sales-display">
-        <span>순매출 (총매출 − 할인)</span>
+        <span>순매출 <small style="font-weight:400">(= 결제 합계)</small></span>
         <span class="value" id="netSalesDisplay">0원</span>
       </div>
     </div>
@@ -520,7 +571,7 @@ textarea{resize:vertical;min-height:70px}
         <div class="cap-sec">■ 매출</div>
         <div class="cap-two">
           <div class="cap-box">
-            <div class="cap-bt">총매출</div>
+            <div class="cap-bt">결제</div>
             <div id="cap-salesRows"></div>
             <div class="cap-line tot"><span>합계</span><span class="cv" id="cap-totalSales">—</span></div>
           </div>
@@ -530,7 +581,8 @@ textarea{resize:vertical;min-height:70px}
             <div class="cap-line tot"><span>합계</span><span class="cv" id="cap-discount">—</span></div>
           </div>
         </div>
-        <div class="cap-net"><span>순매출 <small>(총매출 − 할인)</small></span><span class="cv" id="cap-netSales">—</span></div>
+        <div class="cap-net"><span>총매출 <small>(결제 + 할인)</small></span><span class="cv" id="cap-gross">—</span></div>
+        <div class="cap-net"><span>순매출 <small>(= 결제 합계)</small></span><span class="cv" id="cap-netSales">—</span></div>
 
         <div class="cap-sec">■ 발주금액 <small>(당일 / 당월 누적)</small></div>
         <table class="cap-otable">
@@ -571,7 +623,8 @@ textarea{resize:vertical;min-height:70px}
         <div id="myRecordsList"></div>
       </div>
       <div id="historyWrap" class="hidden mt-8">
-        <div class="section-title">최근 30건 기록</div>
+        <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>📋 지난 기록</span><select id="histMonth" onchange="loadHistory()" style="padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:.82rem;background:#fff"></select></div>
+        <div id="histNote" style="font-size:.72rem;color:var(--muted);margin:2px 0 8px">최근 5일 이내 기록만 수정할 수 있어요. 수정하면 이력이 남아요.</div>
         <div id="historyList"></div>
       </div>
 
@@ -647,6 +700,8 @@ window.onload=function(){
   document.getElementById('entryDate').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
   applyFixedBranch();
   addStaffRow();
+  refreshSharedDraft();
+  checkLocalDraft();
 };
 
 // ── 지점 선택 ─────────────────────────────────────────────
@@ -669,7 +724,8 @@ function calcNetSales(){
   document.getElementById('totalSalesDisplay').textContent=fmtWon(t);
   var d=DISCOUNTS.reduce(function(a,x){return a+(Number(document.getElementById(x[1]).value)||0);},0);
   document.getElementById('discTotalDisplay').textContent=fmtWon(d);
-  document.getElementById('netSalesDisplay').textContent=fmtWon(t-d);
+  document.getElementById('grossDisplay').textContent=fmtWon(t+d);        // 총매출 = 결제 + 할인
+  document.getElementById('netSalesDisplay').textContent=fmtWon(t);       // 순매출 = 결제 합계
 }
 
 // ── 근무자 ────────────────────────────────────────────────
@@ -680,14 +736,17 @@ function addStaffRow(name,role,status){
   row.className='staff-row';
   row.id='staffRow-'+id;
   var statusOptions=['1(근무)','H(반차)','0(휴무)','HY(반차연차)','Y(연차)','훈련'];
-  var roleOptions=['FOH','BOH','PT'];
+  var roleOptions=['FOH','BOH','PT','일당'];
   var isPT=(role==='PT');
+  var isDay=(role==='일당');
   row.innerHTML=
     '<input type="text" placeholder="이름" value="'+(name||'')+'" class="staff-name">'+
     '<select class="staff-role" onchange="onRoleChange(this,'+id+')">'+
       roleOptions.map(function(r){return '<option value="'+r+'"'+(r===(role||'FOH')?' selected':'')+'>'+r+'</option>';}).join('')+
     '</select>'+
-    (!isPT?
+    (isDay?
+      '<div style="display:flex;flex-direction:column;gap:2px"><div class="pt-label">일당·파출 금액(원)</div><input type="number" class="staff-wage" placeholder="예: 130000" inputmode="numeric" style="padding:5px 8px;font-size:13px"></div>'
+    :!isPT?
       '<select class="staff-status">'+
         statusOptions.map(function(s){return '<option value="'+s+'"'+(s===(status||'1(근무)')?' selected':'')+'>'+s+'</option>';}).join('')+
       '</select>'
@@ -698,6 +757,7 @@ function addStaffRow(name,role,status){
     )+
     '<button class="remove-btn" onclick="removeStaffRow('+id+')">✕</button>';
   if(isPT)row.classList.add('pt-row');
+  if(isDay)row.classList.add('day-row');
   document.getElementById('staffList').appendChild(row);
 }
 function onRoleChange(sel,id){
@@ -720,7 +780,10 @@ function getStaffData(){
     var name=row.querySelector('.staff-name').value.trim();
     var role=row.querySelector('.staff-role').value;
     if(!name)return;
-    if(role==='PT'){
+    if(role==='일당'){
+      var amt=Number(row.querySelector('.staff-wage')?row.querySelector('.staff-wage').value:0)||0;
+      result.push({name:name,role:'일당',status:'일당',wage:amt,hours:1,pay:amt});
+    }else if(role==='PT'){
       var w=Number(row.querySelector('.staff-wage')?row.querySelector('.staff-wage').value:0)||0;
       var h=Number(row.querySelector('.staff-hours')?row.querySelector('.staff-hours').value:0)||0;
       result.push({name:name,role:'PT',status:'PT',wage:w,hours:h,pay:w*h});
@@ -752,9 +815,10 @@ function submitStep1(){
 
   state.todayData={
     branch:branch,userName:userName,entryDate:entryDate,
-    totalSales:totalSalesNum,
+    totalSales:totalSalesNum+discountNum,   // 총매출 = 결제 + 할인
     discount:discountNum,
-    netSales:totalSalesNum-discountNum,
+    netSales:totalSalesNum,                 // 순매출 = 결제 합계
+    v2:true,
     note:document.getElementById('noteInput').value.trim(),
     staffList:getStaffData(),
   };
@@ -765,7 +829,7 @@ function submitStep1(){
   showLoading(editMode ? '수정 중…' : '누적 데이터 불러오는 중…');
 
   if (editMode) {
-    callAPI('updateRecord', { recordId: editRecordId, data: state.todayData })
+    saveWithRetry('updateRecord', { recordId: editRecordId, data: state.todayData, editor: editorName||state.userName }, '수정 중')
       .then(function(res){
         hideLoading();
         if(!res.success){showToast('수정 오류: '+res.error);return;}
@@ -773,9 +837,10 @@ function submitStep1(){
         state.accumulated = res.accumulated;
         editMode = false;
         editRecordId = null;
+        endEditCtx(true);
         document.getElementById('editModeBanner').classList.add('hidden');
-        showToast('수정됐어요! ✅');
-        refreshMyRecords();
+        showToast('수정됐어요! ✅ (수정 이력이 남았어요)');
+        refreshMyRecords();refreshHistory();
         renderStep3();
         goStep(3);
       })
@@ -783,12 +848,15 @@ function submitStep1(){
     return;
   }
 
-  callAPI('saveRecord',{data:state.todayData})
+  if(!state.submitId||state.submitHash!==hashStr(JSON.stringify(state.todayData))){state.submitHash=hashStr(JSON.stringify(state.todayData));state.submitId=newId();}   // 같은 내용을 다시 보내면 같은 번호 → 서버가 중복 저장하지 않음
+  state.todayData.clientId=state.submitId;
+  saveWithRetry('saveRecord',{data:state.todayData},'저장 중')
     .then(function(res){
       hideLoading();
-      if(!res.success){showToast('오류: '+res.error);return;}
+      if(!res.success){if(res.duplicate){handleDuplicate(res);return;}showToast('오류: '+res.error);return;}
       state.recordId=res.recordId;
       state.accumulated=res.accumulated;
+      clearLocalDraft();sharedDraft={has:false,updatedAt:'',savedBy:'',data:null};
       renderStep2();
       goStep(2);
     })
@@ -797,6 +865,7 @@ function submitStep1(){
 
 // ── 이전단계 (시트 삭제) ──────────────────────────────────
 function goBack(){
+  state.submitId=null;
   if(!state.recordId){goStep(1);return;}
   showLoading('이전 기록 삭제 중…');
   callAPI('deleteRecord',{recordId:state.recordId})
@@ -842,7 +911,7 @@ function renderStep2(){
   var sEl=document.getElementById('chk-staff');
   if(d.staffList&&d.staffList.length>0){
     sEl.innerHTML=d.staffList.map(function(s){
-      return '<div class="staff-check-item"><span>'+s.name+'</span><span style="color:var(--accent2)">'+s.role+' · '+(s.role==='PT'?s.hours+'시간 / ₩'+s.pay.toLocaleString():s.status)+'</span></div>';
+      return '<div class="staff-check-item"><span>'+s.name+'</span><span style="color:var(--accent2)">'+s.role+' · '+(s.role==='PT'?s.hours+'시간 / ₩'+s.pay.toLocaleString():s.role==='일당'?'₩'+(s.pay||0).toLocaleString():s.status)+'</span></div>';
     }).join('');
   }else{
     sEl.innerHTML='<div style="font-size:.8rem;color:var(--muted)">입력된 근무자 없음</div>';
@@ -879,7 +948,8 @@ function renderStep3(){
   document.getElementById('cap-salesRows').innerHTML=SALES.map(function(x){
     return '<div class="cap-line"><span>'+x[0]+'</span><span><span class="cv">'+fmtWon(d[x[1]+'Amt'])+'</span><span class="cnt">'+(Number(d[x[1]+'Cnt'])||0)+'건</span></span></div>';
   }).join('');
-  document.getElementById('cap-totalSales').textContent=fmtWon(d.totalSales);
+  document.getElementById('cap-totalSales').textContent=fmtWon(d.netSales);   // 결제 합계
+  document.getElementById('cap-gross').textContent=fmtWon(d.totalSales);
   document.getElementById('cap-discRows').innerHTML=DISCOUNTS.map(function(x){
     return '<div class="cap-line"><span>'+x[0]+'</span><span class="cv">'+fmtWon(d[x[1]])+'</span></div>';
   }).join('');
@@ -887,7 +957,7 @@ function renderStep3(){
   document.getElementById('cap-netSales').textContent=fmtWon(d.netSales);
 
   // ■ 발주금액 (당일 / 당월 누적) — 업체별 세로 배열
-  var salesAcc=Number(acc.totalSales)||0;
+  var salesAcc=Number(acc.totalNetSales)||0;   // 원가율 기준 = 순매출(결제 합계)
   function pct(v){return salesAcc>0?(v/salesAcc*100).toFixed(1)+'%':'-';}
   var dayTot=0,accSum=0,rowsHtml='';
   GROUPS.forEach(function(g){
@@ -908,8 +978,8 @@ function renderStep3(){
   drawDonut(acc);
 
   var noteEl=document.getElementById('capNote');
-  if(d.note){noteEl.textContent='📝 '+d.note;noteEl.style.display='block';}
-  else noteEl.style.display='none';
+  if(d.note&&String(d.note).trim()){noteEl.removeAttribute('data-full');noteEl.textContent='📝 '+String(d.note).trim();noteEl.style.display='block';fitNoteBox();}
+  else{noteEl.removeAttribute('data-full');noteEl.style.display='none';}
 
   renderCapStaff(d.staffList,state.branch,state.entryDate);
   loadCapYoy();
@@ -918,7 +988,7 @@ function renderStep3(){
 // 업체별 누적 발주액 도넛 (라이브러리 없이 canvas로 직접 그림)
 function drawDonut(acc){
   var vt=(acc&&acc.vendorTotals)||{};
-  var sales=Number(acc.totalSales)||0;
+  var sales=Number(acc.totalNetSales)||0;
   var segs=GROUPS.map(function(g,i){return {name:g.name,val:groupAcc(g,acc),color:DONUT_COLORS[i]};});
   var other=Math.max(0,(Number(acc.totalOrderAmt)||0)-segs.reduce(function(a,x){return a+x.val;},0));
   if(other>0)segs.push({name:'기타·기존 입력분',val:other,color:'#8a8a8a'});
@@ -947,9 +1017,24 @@ function drawDonut(acc){
 }
 // 캡쳐카드는 고정폭(640px)으로 디자인하고 화면 폭에 맞춰 축소해서 보여준다
 var CAP_W=640;
+var CAP_NOTE_LINES=2;   // 특이사항은 일보 이미지에 2줄까지만 보여주고(넘치면 … 처리), 전체 내용은 히스토리에서 확인
+// html2canvas는 line-clamp를 못 쓰므로 글자 수를 직접 잘라 '…'를 붙인다
+function fitNoteBox(){
+  var box=document.getElementById('capNote');if(!box||box.style.display==='none')return;
+  var full=box.getAttribute('data-full');if(full===null){full=box.textContent;box.setAttribute('data-full',full);}
+  box.textContent='가';var h1=box.offsetHeight;
+  box.textContent='가\n가';var h2=box.offsetHeight;
+  var limit=h1+(h2-h1)*(CAP_NOTE_LINES-1)+1;
+  box.textContent=full;
+  if(box.offsetHeight<=limit||h1===0)return;   // h1==0: 아직 화면에 안 보이는 상태라 높이를 못 잼
+  var lo=0,hi=full.length;
+  while(lo<hi){var mid=Math.ceil((lo+hi)/2);box.textContent=full.slice(0,mid).replace(/\s+$/,'')+'…';if(box.offsetHeight<=limit)lo=mid;else hi=mid-1;}
+  box.textContent=full.slice(0,lo).replace(/\s+$/,'')+'…';
+}
 function fitCapture(){
   var wrap=document.getElementById('capWrap'),card=document.getElementById('capture-card');
   if(!wrap||!card)return;
+  if(card.offsetHeight>0)fitNoteBox();   // 화면에 보일 때 특이사항 2줄 맞춤
   var sc=Math.min(1,wrap.clientWidth/CAP_W);
   card.style.transform='scale('+sc+')';
   wrap.style.height=Math.ceil(card.offsetHeight*sc)+'px';
@@ -958,13 +1043,7 @@ window.addEventListener('resize',fitCapture);
 
 // ── 전년 동기 비교 (STEP3) ────────────────────────────────
 function loadCapYoy(){
-  var url=new URL(API_URL);
-  url.searchParams.set('action','getYoyData');
-  url.searchParams.set('token',API_TOKEN);
-  url.searchParams.set('branch',JSON.stringify(state.branch));
-  url.searchParams.set('entryDate',JSON.stringify(state.entryDate));
-  fetch(url.toString())
-    .then(function(r){return r.json();})
+  callAPI('getYoyData',{branch:state.branch,entryDate:state.entryDate})
     .then(function(res){
       if(!res.success){document.getElementById('capYoyBody').innerHTML='<span style="color:var(--muted)">데이터 없음</span>';return;}
       renderCapYoy(res);
@@ -1001,7 +1080,8 @@ function renderCapYoy(res){
 function renderCapStaff(staffData,branch,entryDate){
   var working=staffData?staffData.filter(function(s){return s.status==='1(근무)'||s.status==='H(반차)'||s.status==='HY(반차연차)';}) : [];
   var pt=staffData?staffData.filter(function(s){return s.role==='PT';}) : [];
-  if(working.length===0&&pt.length===0){document.getElementById('capStaffSection').style.display='none';return;}
+  var dayw=staffData?staffData.filter(function(s){return s.role==='일당';}) : [];
+  if(working.length===0&&pt.length===0&&dayw.length===0){document.getElementById('capStaffSection').style.display='none';return;}
   var parts=String(entryDate).split('-');
   var dateLabel=parts[0].slice(2)+'년'+parts[1]+'월'+parts[2]+'일';
   document.getElementById('capStaffTitle').textContent='['+branch+' '+dateLabel+' 근무자보고]';
@@ -1012,6 +1092,7 @@ function renderCapStaff(staffData,branch,entryDate){
   if(foh.length>0)html+='<div><b>FOH</b> : '+fmt(foh)+'</div>';
   if(boh.length>0)html+='<div><b>BOH</b> : '+fmt(boh)+'</div>';
   if(pt.length>0)html+='<div><b>PT</b> : '+pt.map(function(s){return s.name;}).join(', ')+'</div>';
+  if(dayw.length>0)html+='<div><b>일당·파출</b> : '+dayw.map(function(s){return s.name;}).join(', ')+'</div>';
   document.getElementById('capStaffBody').innerHTML=html;
   document.getElementById('capStaffSection').style.display='block';
   fitCapture();
@@ -1073,29 +1154,83 @@ function closeImgSaveModal(){
 }
 
 // ── 히스토리 ──────────────────────────────────────────────
-var historyVisible=false;
+// ── 히스토리 (월별 · 최근 5일 이내 수정) ─────────────────────
+var historyVisible=false,historyCache=[],histEditDays=5;
+function histMonthInit(){
+  var sel=document.getElementById('histMonth');if(sel.options.length)return;
+  var d=new Date();d.setDate(1);
+  for(var i=0;i<6;i++){var v=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);var o=document.createElement('option');o.value=v;o.textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월';sel.appendChild(o);d.setMonth(d.getMonth()-1);}
+}
+function loadHistory(thenShow){
+  var wrap=document.getElementById('historyWrap');
+  histMonthInit();
+  showLoading('기록 불러오는 중…');
+  callAPI('getHistory',{branch:state.branch,month:document.getElementById('histMonth').value})
+    .then(function(res){
+      hideLoading();
+      if(!res.success){showToast('오류: '+res.error);return;}
+      if(res.editDays)histEditDays=res.editDays;
+      renderHistory(res.rows);
+      if(thenShow){wrap.classList.remove('hidden');historyVisible=true;}
+    })
+    .catch(function(e){hideLoading();showToast('오류: '+e.message);});
+}
 function toggleHistory(){
   var wrap=document.getElementById('historyWrap');
-  if(!historyVisible){
-    showLoading('히스토리 불러오는 중…');
-    callAPI('getHistory',{branch:state.branch})
-      .then(function(res){
-        hideLoading();
-        if(!res.success){showToast('오류: '+res.error);return;}
-        renderHistory(res.rows);
-        wrap.classList.remove('hidden');
-        historyVisible=true;
-      })
-      .catch(function(e){hideLoading();showToast('오류: '+e.message);});
-  }else{wrap.classList.add('hidden');historyVisible=false;}
+  if(!historyVisible)loadHistory(true);
+  else{wrap.classList.add('hidden');historyVisible=false;}
 }
+function refreshHistory(){if(historyVisible)loadHistory(false);}
 function renderHistory(rows){
   var el=document.getElementById('historyList');
-  if(!rows||rows.length===0){el.innerHTML='<p style="color:var(--muted);font-size:.82rem;text-align:center;padding:20px 0">기록이 없습니다.</p>';return;}
-  el.innerHTML=rows.map(function(r){
-    var rate=r.totalSales>0?((r.dailyOrderTotal/r.totalSales)*100).toFixed(1)+'%':'—';
-    return '<div class="history-item"><div class="hi-date">'+r.entryDate+' · '+r.userName+'</div><div class="hi-sales">'+fmtWon(r.totalSales)+'</div><div class="hi-cost">당일 원가율 '+rate+' | 발주합계 '+fmtWon(r.dailyOrderTotal)+'</div>'+(r.note?'<div style="font-size:.72rem;color:var(--muted);margin-top:4px">📌 '+r.note+'</div>':'')+'</div>';
+  document.getElementById('histNote').textContent='최근 '+histEditDays+'일 이내 기록만 수정할 수 있어요. 수정하면 이력이 남아요.';
+  historyCache=rows||[];
+  if(historyCache.length===0){el.innerHTML='<p style="color:var(--muted);font-size:.82rem;text-align:center;padding:20px 0">기록이 없습니다.</p>';return;}
+  el.innerHTML=historyCache.map(function(r,idx){
+    var rate=r.netSales>0?((r.dailyOrderTotal/r.netSales)*100).toFixed(1)+'%':'—';
+    return '<div class="history-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="hi-date">'+esc(r.entryDate)+' · '+esc(r.userName)+'</div>'+(r.editable?'<span style="display:flex;gap:6px"><button class="btn-edit-sm" onclick="startEditHistory('+idx+')">수정</button><button class="btn-del-sm" onclick="deleteHistory('+idx+')">삭제</button></span>':'<span style="font-size:.7rem;color:var(--muted)">🔒 기간 지남</span>')+'</div><div class="hi-sales">'+fmtWon(r.totalSales)+'</div><div class="hi-cost">당일 원가율 '+rate+' | 발주합계 '+fmtWon(r.dailyOrderTotal)+'</div>'+(r.note?'<div style="font-size:.72rem;color:var(--muted);margin-top:4px">📌 '+esc(r.note)+'</div>':'')+'</div>';
   }).join('');
+}
+var editorName=null,editCtx=null;
+function startEditHistory(idx,skipConfirm){
+  var h=historyCache[idx];
+  if(!h||!h.editable){showToast('수정 가능 기간이 지난 기록이에요.');return;}
+  if(!state.userName){showToast('사용자명을 먼저 입력해 주세요.');return;}
+  if(!skipConfirm&&!confirm(h.entryDate+' · '+h.userName+' 님이 작성한 기록을 수정할까요?\n수정하면 수정자('+state.userName+')와 변경 내용이 이력에 남아요.'))return;
+  showLoading('기록 불러오는 중…');
+  callAPI('getRecord',{recordId:h.recordId}).then(function(res){
+    hideLoading();
+    if(!res.success){showToast('오류: '+res.error);return;}
+    var r=res.record;
+    if(!r.editable){showToast('수정 가능 기간이 지난 기록이에요.');return;}
+    editorName=state.userName;editCtx={date:state.entryDate,user:state.userName};
+    state.userName=r.userName;state.entryDate=r.entryDate;
+    startEdit(r);
+  }).catch(function(e){hideLoading();showToast('오류: '+e.message);});
+}
+function endEditCtx(keepDate){
+  if(editCtx){state.userName=editorName||editCtx.user;if(!keepDate)state.entryDate=editCtx.date;}
+  editorName=null;editCtx=null;
+}
+// 히스토리에서 삭제 (최근 5일 이내만, 이력에 남음)
+function deleteHistory(idx){
+  var h=historyCache[idx];
+  if(!h||!h.editable){showToast('삭제 가능 기간이 지난 기록이에요.');return;}
+  if(!state.userName){showToast('사용자명을 먼저 입력해 주세요.');return;}
+  if(!confirm(h.entryDate+' · '+h.userName+' 님의 일보를 삭제할까요?\n삭제하면 매출에서 빠지고, 삭제자('+state.userName+')가 이력에 남아요.'))return;
+  showLoading('삭제 중…');
+  callAPI('deleteByRecordId',{recordId:h.recordId,editor:state.userName}).then(function(res){
+    hideLoading();
+    if(!res.success){showToast('삭제 오류: '+res.error);return;}
+    showToast('삭제했어요.');loadHistory(false);
+  }).catch(function(e){hideLoading();showToast('오류: '+e.message);});
+}
+// 같은 날짜 일보가 이미 있을 때: 새로 저장하지 않고 기존 기록 수정으로 안내
+function handleDuplicate(res){
+  if(confirm(res.error+'\n\n새로 또 저장하면 매출이 두 번 잡혀요.\n[확인]을 누르면 저장된 일보를 불러와 수정할 수 있어요.\n(지금 입력한 내용은 저장된 내용으로 바뀌어요)')){
+    historyCache=[{recordId:res.existingRecordId,editable:true,entryDate:res.existingDate,userName:res.existingUser}];
+    startEditHistory(0,true);
+  }
 }
 
 
@@ -1175,7 +1310,7 @@ function renderMyRecords(rows) {
 function deleteRecord(recordId) {
   if (!confirm('이 기록을 삭제하시겠어요?')) return;
   showLoading('삭제 중…');
-  callAPI('deleteByRecordId', { recordId: recordId })
+  callAPI('deleteByRecordId', { recordId: recordId, editor: state.userName })
     .then(function(res) {
       hideLoading();
       if (!res.success) { showToast('삭제 오류: '+res.error); return; }
@@ -1209,7 +1344,7 @@ function startEdit(record) {
 
   // 매출
   SALES_IDS.forEach(function(k){document.getElementById(k).value = record[k] || 0;});
-  document.getElementById('totalSales').value = record.totalSales || 0;
+  document.getElementById('totalSales').value = record.netSales || 0;   // 입력칸의 결제 합계 = 순매출
   var hasDetail = DISCOUNTS.some(function(x){return Number(record[x[1]])>0;});
   DISCOUNTS.forEach(function(x){document.getElementById(x[1]).value = record[x[1]] || 0;});
   // 옛 기록(할인 세부 없음)은 총 할인액을 '기타할인'으로 옮겨 담는다
@@ -1236,6 +1371,11 @@ function restoreStaffList(staffList) {
   }
   staffList.forEach(function(s) {
     addStaffRow(s.name, s.role, s.status);
+    if (s.role === '일당') {
+      var rowD = document.getElementById('staffRow-' + staffRowCount);
+      var wd = rowD ? rowD.querySelector('.staff-wage') : null;
+      if (wd) wd.value = s.wage || s.pay || '';
+    }
     if (s.role === 'PT') {
       var id = staffRowCount;
       var row = document.getElementById('staffRow-' + id);
@@ -1264,6 +1404,7 @@ function selectBranchByName(name) {
 function cancelEdit() {
   editMode = false;
   editRecordId = null;
+  endEditCtx(false);
   document.getElementById('editModeBanner').classList.add('hidden');
   goStep(3);
 }
@@ -1274,15 +1415,17 @@ function goStep(n){
   for(var i=1;i<=3;i++){var d=document.getElementById('sd'+i);d.classList.remove('active','done');if(i<n)d.classList.add('done');if(i===n)d.classList.add('active');}
   for(var j=1;j<=2;j++)document.getElementById('sl'+j).classList.toggle('done',j<n);
   window.scrollTo({top:0,behavior:'smooth'});
+  if(n===3)setTimeout(fitCapture,0);   // 화면에 나타난 뒤 특이사항 줄 수를 다시 맞춘다
 }
 
 // ── 리셋 ──────────────────────────────────────────────────
 function resetApp(){
   state={recordId:null,branch:'',userName:'',entryDate:'',accumulated:null,todayData:null,touchTimer:null};
   ['totalSales','userName'].concat(SALES_IDS,DISCOUNTS.map(function(x){return x[1];}),VENDOR_KEYS).forEach(function(id){document.getElementById(id).value='';});
-  document.getElementById('netSalesDisplay').textContent='0원';
+  document.getElementById('netSalesDisplay').textContent='0원';var pr=document.getElementById('posRef');if(pr)pr.classList.add('hidden');
   document.getElementById('discTotalDisplay').textContent='0원';
-  document.getElementById('totalSalesDisplay').textContent='0원';
+  document.getElementById('totalSalesDisplay').textContent='0원';var gd=document.getElementById('grossDisplay');if(gd)gd.textContent='0원';
+  endEditCtx(false);
   document.getElementById('noteInput').value='';
   document.getElementById('branchVal').value='';
   document.querySelectorAll('.branch-btn').forEach(function(b){b.classList.remove('selected');});
@@ -1292,22 +1435,357 @@ function resetApp(){
   document.getElementById('entryDate').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
   applyFixedBranch();
   goStep(1);
+  refreshSharedDraft();
+}
+
+
+// ── 사진으로 입력 (거래명세표 / POS 마감정산서) ───────────────
+var VENDOR_HINTS={marinFood:'마린푸드 (수산물·냉동수산물, 서울 동작구)',marinCo:'주식회사 마린 (경기 하남시)',skyDist:'(주)스카이유통 (공산)',suHyeon:'(주)수현물산 (참치, 김포)',chilsung:'롯데칠성음료',ilo:'일오종합주류(유) (주류, 공병 보증금 있음)',cookingOil:'에이스상사 (식용유·폐유)'};
+var scanKind='',scanResult=null;
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function nz(v){return Number(v)||0;}
+function openScan(kind){scanKind=kind;var f=document.getElementById('scanFile');f.value='';f.click();}
+function resizeToJpeg(file,maxSide){
+  return new Promise(function(resolve,reject){
+    var rd=new FileReader();
+    rd.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var sc=Math.min(1,maxSide/Math.max(img.width,img.height));
+        var cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        resolve(cv.toDataURL('image/jpeg',0.82));
+      };
+      img.onerror=function(){reject(new Error('이미지를 읽을 수 없어요.'));};
+      img.src=rd.result;
+    };
+    rd.onerror=function(){reject(new Error('파일을 읽을 수 없어요.'));};
+    rd.readAsDataURL(file);
+  });
+}
+function allVendorItems(){return GROUPS.reduce(function(a,g){return a.concat(g.items);},[]).filter(function(it){return it[1]!=='corpCard';});}
+function onScanFiles(inp){
+  var files=Array.prototype.slice.call(inp.files||[]);
+  if(!files.length)return;
+  if(files.length>8){showToast('사진은 한 번에 8장까지 가능해요.');return;}
+  showLoading('사진을 읽는 중… (10~30초)');
+  Promise.all(files.map(function(f){return resizeToJpeg(f,1800);})).then(function(imgs){
+    var body={action:'scanDocument',token:API_TOKEN,kind:scanKind,images:imgs};
+    if(scanKind==='purchase')body.vendors=allVendorItems().map(function(it){return {id:it[1],name:it[0],hint:VENDOR_HINTS[it[1]]||''};});
+    return scanPost(body);
+  }).then(function(res){
+    hideLoading();
+    if(!res.success){showToast(res.error||'인식에 실패했어요.');return;}
+    scanResult=res.data;
+    if(scanKind==='purchase')showPurchaseReview();else showSalesReview();
+  }).catch(function(e){hideLoading();showToast('오류: '+e.message);});
+}
+function scanPost(body){
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();});
+}
+function closeScan(){document.getElementById('scanModal').classList.remove('show');}
+function openSheet(html){document.getElementById('scanSheet').innerHTML=html;document.getElementById('scanModal').classList.add('show');}
+function confBadge(c){var m={high:['sb-high','정확'],medium:['sb-medium','확인 필요'],low:['sb-low','불확실']}[c]||['sb-medium','확인 필요'];return '<span class="scan-badge '+m[0]+'">'+m[1]+'</span>';}
+
+function showPurchaseReview(){
+  var inv=(scanResult&&scanResult.invoices)||[];
+  var opts='<option value="">— 업체 선택 —</option>'+allVendorItems().map(function(it){return '<option value="'+it[1]+'">'+esc(it[0])+'</option>';}).join('');
+  var rows=inv.map(function(x,i){
+    return '<div class="scan-row"><div class="sr-top"><b>'+esc(x.supplier||'(상호 미확인)')+'</b>'+confBadge(x.confidence)+'</div>'
+      +'<div class="scan-lab">입력할 발주업체</div><select id="prV'+i+'">'+opts+'</select>'
+      +'<div class="scan-lab">금액 (이번 거래분, 부가세 포함)</div><input type="number" id="prA'+i+'" value="'+(x.total==null?'':x.total)+'" inputmode="numeric">'
+      +'<div class="scan-lab" style="margin-top:4px">'+(x.supply!=null?'공급가 '+nz(x.supply).toLocaleString()+' + 부가세 '+nz(x.vat).toLocaleString():'')+(x.date?' · '+esc(x.date):'')+(x.pages>1?' · '+x.pages+'장':'')+'</div>'
+      +(x.note?'<div class="scan-note">⚠ '+esc(x.note)+'</div>':'')
+      +'<label style="margin:6px 0 0;display:flex;gap:6px;align-items:center;font-size:.78rem"><input type="checkbox" id="prU'+i+'" checked style="width:auto"> 입력칸에 넣기</label></div>';
+  }).join('');
+  openSheet('<h3>📷 거래명세표 인식 결과</h3><div class="scan-sub">금액이 맞는지 확인하고 틀린 곳은 고쳐주세요. 같은 업체가 여러 건이면 합산되고, 이미 입력된 금액은 덮어씁니다.</div>'
+    +(rows||'<div class="scan-sub">인식된 명세표가 없어요. 더 밝고 선명하게 다시 찍어주세요.</div>')
+    +'<div class="btn-row" style="margin-top:12px"><button class="btn btn-secondary" onclick="closeScan()">취소</button><button class="btn btn-submit" onclick="applyPurchase()">입력칸에 넣기</button></div>');
+  inv.forEach(function(x,i){
+    var ok=allVendorItems().some(function(it){return it[1]===x.vendorId;});
+    document.getElementById('prV'+i).value=ok?x.vendorId:'';
+  });
+}
+function applyPurchase(){
+  var inv=(scanResult&&scanResult.invoices)||[],sum={},miss=0;
+  inv.forEach(function(x,i){
+    if(!document.getElementById('prU'+i).checked)return;
+    var v=document.getElementById('prV'+i).value;
+    if(!v){miss++;return;}
+    sum[v]=(sum[v]||0)+nz(document.getElementById('prA'+i).value);
+  });
+  if(miss){showToast('업체가 선택되지 않은 명세표가 있어요.');return;}
+  Object.keys(sum).forEach(function(v){document.getElementById(v).value=sum[v]||'';});
+  closeScan();showToast('발주 금액을 채웠어요. 확인 후 작성완료를 눌러주세요.');
+}
+
+// 매출: 마감정산서에서 총매출·할인만 읽는다 (결제수단별 금액은 직원이 입력)
+function mapDisc(label){
+  var l=String(label||'');
+  if(/입주/.test(l))return 'discIpju';
+  if(/블로/.test(l))return 'discBlogger';
+  if(/서비스|고객/.test(l))return 'discService';
+  return 'discEtc';
+}
+function showSalesReview(){
+  var d=scanResult||{};
+  var disc={};DISCOUNTS.forEach(function(x){disc[x[1]]={a:0,c:0,has:false};});
+  (d.discounts||[]).forEach(function(r){var k=mapDisc(r.label);disc[k].a+=nz(r.amount);disc[k].c+=nz(r.count);});
+  var dh=DISCOUNTS.map(function(x){return '<div class="scan-lab">'+x[0]+' 금액</div><input type="number" id="sc_'+x[1]+'" value="'+disc[x[1]].a+'" inputmode="numeric">';}).join('');
+  var labels=(d.discounts||[]).map(function(r){return esc(r.label)+' '+nz(r.amount).toLocaleString()+'원';}).join(', ');
+  openSheet('<h3>📷 POS 마감정산서 인식 결과</h3><div class="scan-sub">총매출과 할인을 읽고, <b>결제는 전부 현금</b>으로 입력해요.</div>'
+    +'<div class="scan-row"><div class="scan-lab">영업일자</div><input type="date" id="sc_date" value="'+esc(d.businessDate||'')+'">'
+    +'<label style="margin:6px 0 0;display:flex;gap:6px;align-items:center;font-size:.78rem"><input type="checkbox" id="sc_useDate" checked style="width:auto"> 기입일을 이 영업일자로 바꾸기</label></div>'
+    +'<div class="scan-row"><div class="sr-top"><b>현금 매출 (POS 순매출 = 결제 합계를 현금으로 입력)</b></div><div class="scan-lab">현금 금액</div><input type="number" id="sc_cash" value="'+(d.netSales!=null?nz(d.netSales):nz(d.totalSales)-nz(d.discountTotal))+'" inputmode="numeric"><div class="scan-lab">현금 건수 (이 POS는 건수가 없어 0으로 입력)</div><input type="number" id="sc_cashCnt" value="'+0+'" inputmode="numeric"></div>'
+    +'<div class="scan-row"><div class="sr-top"><b>POS 합계</b></div><div style="font-size:.84rem;line-height:1.8">총매출 <b>'+nz(d.totalSales).toLocaleString()+'원</b><br>할인 <b>'+nz(d.discountTotal).toLocaleString()+'원</b><br>순매출(실매출) <b>'+nz(d.netSales).toLocaleString()+'원</b></div></div>'
+    +'<div class="scan-row"><div class="sr-top"><b>할인 내역</b></div>'+dh
+    +(labels?'<div class="scan-note" style="color:var(--muted)">영수증 표기: '+labels+'<br>※ 서비스→고객서비스제공, 그 외(일반·쿠폰·제휴 등)→기타할인으로 넣었어요. </div>':'')+'</div>'
+    +(d.note?'<div class="scan-note">⚠ '+esc(d.note)+'</div>':'')
+    +'<div class="btn-row" style="margin-top:12px"><button class="btn btn-secondary" onclick="closeScan()">취소</button><button class="btn btn-submit" onclick="applySales()">입력칸에 넣기</button></div>');
+}
+function applySales(){
+  var d=scanResult||{};
+  function setv(id,val){document.getElementById(id).value=val||'';}
+  DISCOUNTS.forEach(function(x){setv(x[1],nz(document.getElementById('sc_'+x[1]).value));});
+  setv('cardAmt','');setv('cardCnt','');setv('giftAmt','');setv('giftCnt','');
+  setv('cashAmt',nz(document.getElementById('sc_cash').value));setv('cashCnt',nz(document.getElementById('sc_cashCnt').value));
+  var dt=document.getElementById('sc_date').value;
+  if(document.getElementById('sc_useDate').checked&&/^\d{4}-\d{2}-\d{2}$/.test(dt))document.getElementById('entryDate').value=dt;
+  var ref=document.getElementById('posRef');
+  ref.innerHTML='📷 POS 마감정산서 기준: 총매출 <b>'+nz(d.totalSales).toLocaleString()+'원</b> · 할인 '+nz(d.discountTotal).toLocaleString()+'원 · 순매출 '+nz(d.netSales).toLocaleString()+'원<br>결제는 전부 현금으로 입력했어요. 아래 순매출이 POS 순매출과 같은지 확인하세요.';
+  ref.classList.remove('hidden');
+  calcNetSales();closeScan();showToast('매출(전액 현금)과 할인을 채웠어요. 확인 후 작성완료를 눌러주세요.');
 }
 
 // ── API ───────────────────────────────────────────────────
-function callAPI(action,params){
+// 서버 호출: 새 매출 기준(v2)으로 환산된 값을 받는다. 주소가 길면 POST 로 보낸다(구글이 긴 주소를 거절하면 무한 로딩처럼 보임)
+var APP_VER='3S-2026-12-11-v2';
+function callAPI(action,params,ms){
   var url=new URL(API_URL);
   url.searchParams.set('action',action);
   url.searchParams.set('token',API_TOKEN);
+  url.searchParams.set('v2','1');
   Object.keys(params).forEach(function(k){url.searchParams.set(k,JSON.stringify(params[k]));});
-  return fetch(url.toString()).then(function(r){return r.json();});
+  var req;
+  if(url.toString().length>1200){
+    var body={action:action,token:API_TOKEN,v2:'1'};
+    Object.keys(params).forEach(function(k){body[k]=params[k];});
+    req=fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  }else req=fetch(url.toString());
+  return withTimeout(req,ms||60000,action).then(function(r){return r.json();}).then(function(res){if(res&&res.success===false)logErr('api:'+action,res.error);return res;},function(e){logErr('api:'+action,e.message);throw e;});
+}
+function apiPost(body,ms){
+  body.token=API_TOKEN;body.v2='1';
+  return withTimeout(fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}),ms||60000,body.action).then(function(r){return r.json();});
+}
+function withTimeout(p,ms,what){
+  return new Promise(function(resolve,reject){
+    var t=setTimeout(function(){reject(new Error('응답이 너무 오래 걸려요('+Math.round(ms/1000)+'초). 저장 요청이었다면 [오늘 내 기록]에서 저장 여부를 먼저 확인해 주세요.'));},ms);
+    p.then(function(v){clearTimeout(t);resolve(v);},function(e){clearTimeout(t);reject(e);});
+  });
+}
+// ── 저장 안전장치: 자동 재시도 · 중복 방지 ─────────────────
+function hashStr(t){var h=0;for(var i=0;i<t.length;i++){h=((h<<5)-h+t.charCodeAt(i))|0;}return (h>>>0).toString(36);}
+function newId(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function saveWithRetry(action,params,label){
+  var tries=3,delays=[0,3000,6000];
+  return new Promise(function(resolve,reject){
+    (function attempt(n){
+      if(n>0)showLoading((label||'저장 중')+'… 다시 시도하는 중 ('+(n+1)+'/'+tries+')');
+      callAPI(action,params,30000).then(function(res){
+        if(res&&res.success===false&&/^LOCK_BUSY/.test(String(res.error||''))&&n<tries-1)return setTimeout(function(){attempt(n+1);},delays[n+1]);
+        resolve(res);
+      },function(e){
+        if(n<tries-1)setTimeout(function(){attempt(n+1);},delays[n+1]);else reject(e);
+      });
+    })(0);
+  });
+}
+// ── 오류 수집 · 문제 해결 ─────────────────────────────────
+var ERRLOG=[];
+function logErr(src,msg){try{var d=new Date();ERRLOG.push({t:('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2),src:String(src||''),msg:String(msg||'').slice(0,200)});if(ERRLOG.length>30)ERRLOG.shift();}catch(e){}}
+window.addEventListener('error',function(e){logErr('js',(e.message||'')+(e.lineno?' @'+e.lineno:''));});
+window.addEventListener('unhandledrejection',function(e){logErr('promise',e.reason&&e.reason.message?e.reason.message:e.reason);});
+var helpState={symptom:'',answer:'',diag:null};
+function curStep(){var n='?';['step1','step2','step3'].forEach(function(id,i){var e=document.getElementById(id);if(e&&!e.classList.contains('hidden'))n=String(i+1);});return n+'단계';}
+function runDiag(){
+  var d={appVer:APP_VER,online:navigator.onLine,ua:navigator.userAgent,step:curStep(),errors:ERRLOG.slice(-12),pingMs:null};
+  var t0=Date.now();
+  return apiPost({action:'ping'},10000).then(function(r){d.pingMs=Date.now()-t0;d.serverVer=r&&r.version;d.aiKey=r&&r.aiKey;return d;},function(e){d.pingErr=e.message;return d;});
+}
+function diagHtml(d){
+  function row(ok,txt){return (ok?'✅ ':'❌ ')+txt;}
+  return '<div class="help-diag">'+[
+    row(d.online,'인터넷 '+(d.online?'연결됨':'연결 안 됨')),
+    row(d.pingMs!=null,'서버 응답 '+(d.pingMs!=null?d.pingMs+'ms':'없음')),
+    d.pingMs!=null?row(d.aiKey!==false,'사진 인식(AI) '+(d.aiKey!==false?'설정됨':'키 미설정 → 관리자 확인 필요')):'',
+    '앱 버전 '+esc(d.appVer)+(d.serverVer?' · 서버 '+esc(d.serverVer):'')
+  ].filter(Boolean).join('<br>')+'</div>';
+}
+function openHelp(fromLoading){
+  helpState={symptom:'',answer:'',diag:null};
+  var chips=['사진 인식이 안 돼요','제출하면 계속 로딩돼요','금액·화면이 이상해요','앱이 안 열려요'];
+  document.getElementById('helpSheet').innerHTML='<h3>🛟 문제 해결</h3><div class="scan-sub">어떤 문제가 있는지 적어주시면 AI가 해결 방법을 알려드려요. 그래도 안 되면 관리자에게 바로 보낼 수 있어요.'+(fromLoading?'<br>※ 저장 중에 멈췄다면 제출 버튼을 다시 누르기 전에 <b>[오늘 내 기록]</b>에서 저장됐는지 먼저 확인하세요.':'')+'</div>'
+   +'<div class="help-chips">'+chips.map(function(c,i){return '<span class="help-chip" onclick="pickChip('+i+')" data-c="'+esc(c)+'">'+esc(c)+'</span>';}).join('')+'</div>'
+   +'<textarea id="helpText" maxlength="400" placeholder="예) 명세표 사진을 찍었는데 인식 중에서 멈춰요"></textarea>'
+   +'<div class="btn-row" style="margin-top:10px"><button class="btn btn-secondary" onclick="closeHelp()">닫기</button><button class="btn btn-submit" onclick="askHelp()">AI에게 물어보기</button></div>';
+  document.getElementById('helpModal').classList.add('show');
+}
+function closeHelp(){document.getElementById('helpModal').classList.remove('show');}
+function pickChip(i){var el=document.querySelectorAll('.help-chip')[i];document.getElementById('helpText').value=el.getAttribute('data-c');}
+function helpReportText(){
+  var d=helpState.diag||{};
+  return '[매출일보 문제] 경기점 / '+(state.branch||'')+' / '+(state.userName||'')+'\n증상: '+helpState.symptom+'\n앱 '+APP_VER+(d.serverVer?' 서버 '+d.serverVer:'')+' / 온라인 '+d.online+' / 서버응답 '+(d.pingMs==null?'없음':d.pingMs+'ms')+(d.errors&&d.errors.length?'\n최근오류: '+d.errors.slice(-3).map(function(e){return e.src+' '+e.msg;}).join(' | '):'');
+}
+function askHelp(){
+  var txt=(document.getElementById('helpText').value||'').trim();
+  if(txt.length<2){showToast('어떤 문제인지 조금만 적어 주세요.');return;}
+  helpState.symptom=txt;
+  document.getElementById('helpSheet').innerHTML='<h3>🛟 문제 해결</h3><div class="scan-sub">점검하고 답을 찾는 중이에요… (최대 30초)</div><div class="spinner" style="margin:18px auto"></div>';
+  runDiag().then(function(d){
+    helpState.diag=d;
+    if(d.pingMs==null)return {success:false,serverDown:true};
+    return apiPost({action:'helpAsk',text:txt,ctx:d},45000).catch(function(e){return {success:false,error:e.message};});
+  }).then(function(res){showHelpResult(res);});
+}
+var HELP_OFFLINE='1) 와이파이/데이터가 켜져 있는지 확인하세요.\n2) 앱(브라우저)을 완전히 닫았다가 다시 열어 보세요.\n3) 1~2분 뒤 다시 시도하세요.\n4) 저장 중 멈췄다면 [오늘 내 기록]에서 저장 여부를 먼저 확인하세요.';
+function showHelpResult(res){
+  var d=helpState.diag||{},down=res&&res.serverDown;
+  var ans=res&&res.success?res.answer:(down?'서버에 연결되지 않아요. 아래 방법을 먼저 해보세요.\n'+HELP_OFFLINE:(res&&res.error?res.error+'\n\n':'')+'AI 답변을 받지 못했어요. 아래 기본 방법을 해보세요.\n'+HELP_OFFLINE);
+  helpState.answer=ans;
+  document.getElementById('helpSheet').innerHTML='<h3>🛟 문제 해결</h3>'+diagHtml(d)
+   +'<div class="scan-lab">내가 적은 내용</div><div class="scan-sub" style="margin-bottom:4px">'+esc(helpState.symptom)+'</div>'
+   +'<div class="scan-lab">해결 방법</div><div class="help-ans">'+esc(ans)+'</div>'
+   +'<div class="btn-row" style="margin-top:8px"><button class="btn btn-secondary" onclick="openHelp()">다시 질문</button><button class="btn btn-secondary" onclick="closeHelp()">해결됐어요</button></div>'
+   +(down?'<button class="btn btn-submit" style="margin-top:8px;width:100%" onclick="copyHelp()">증상 복사하기 (카톡으로 관리자에게 보내기)</button>'
+         :'<button class="btn btn-submit" style="margin-top:8px;width:100%" onclick="sendHelp()">관리자에게 보내기</button>');
+}
+function copyHelp(){
+  var t=helpReportText();
+  function done(){showToast('복사했어요. 카톡에 붙여넣어 관리자에게 보내 주세요.');}
+  try{navigator.clipboard.writeText(t).then(done,function(){window.prompt('아래 내용을 복사하세요',t);});}catch(e){window.prompt('아래 내용을 복사하세요',t);}
+}
+function sendHelp(){
+  var d=helpState.diag||{};
+  document.getElementById('helpSheet').innerHTML='<h3>🛟 문제 해결</h3><div class="scan-sub">관리자에게 보내는 중…</div><div class="spinner" style="margin:18px auto"></div>';
+  apiPost({action:'reportIssue',p:{branch:state.branch,userName:state.userName,text:helpState.symptom,aiAnswer:helpState.answer,ctx:d}},60000).then(function(res){
+    if(res&&res.success){
+      document.getElementById('helpSheet').innerHTML='<h3>🛟 전달했어요</h3><div class="help-ans">접수번호 '+esc(res.ticket)+'\n관리자에게 전달됐어요. 확인되면 연락드릴게요.'+(res.notified?'':'\n(알림 설정이 없어 시트에만 기록됐어요. 급하면 직접 연락해 주세요.)')+'</div><button class="btn btn-submit" style="width:100%" onclick="closeHelp()">확인</button>';
+    }else{
+      document.getElementById('helpSheet').innerHTML='<h3>🛟 전달하지 못했어요</h3><div class="help-ans">'+esc((res&&res.error)||'알 수 없는 오류')+'</div><button class="btn btn-submit" style="width:100%" onclick="copyHelp()">증상 복사하기 (카톡으로 보내기)</button><button class="btn btn-secondary" style="width:100%;margin-top:8px" onclick="closeHelp()">닫기</button>';
+    }
+  }).catch(function(e){
+    document.getElementById('helpSheet').innerHTML='<h3>🛟 전달하지 못했어요</h3><div class="help-ans">'+esc(e.message)+'</div><button class="btn btn-submit" style="width:100%" onclick="copyHelp()">증상 복사하기 (카톡으로 보내기)</button><button class="btn btn-secondary" style="width:100%;margin-top:8px" onclick="closeHelp()">닫기</button>';
+  });
 }
 
 // ── 유틸 ──────────────────────────────────────────────────
 function fmtWon(n){return '₩'+Number(n||0).toLocaleString('ko-KR')+'원';}
-function showLoading(txt){document.getElementById('loadingText').textContent=txt||'잠시만 기다려 주세요…';document.getElementById('loading').classList.add('show');}
-function hideLoading(){document.getElementById('loading').classList.remove('show');}
+var _loadTimer=null;
+function showLoading(txt){document.getElementById('loadingText').textContent=txt||'잠시만 기다려 주세요…';document.getElementById('loading').classList.add('show');
+  var hb=document.getElementById('loadingHelp');hb.style.display='none';clearTimeout(_loadTimer);_loadTimer=setTimeout(function(){hb.style.display='inline-block';},15000);}
+function hideLoading(){document.getElementById('loading').classList.remove('show');clearTimeout(_loadTimer);document.getElementById('loadingHelp').style.display='none';}
 function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2800);}
+// ── 임시저장(공유): 오픈 담당이 입고·근무자를 저장 → 마감 담당이 불러와서 이어서 작성 ─────
+var sharedDraft={has:false,updatedAt:'',savedBy:'',data:null};
+function collectForm(){
+  var s1=document.getElementById('step1'),v={};
+  s1.querySelectorAll('input,textarea').forEach(function(e){if(e.id&&e.type!=='file')v[e.id]=e.value;});
+  try{v.__staff=JSON.stringify(getStaffData());}catch(e){}
+  return v;
+}
+function draftCtx(){return {branch:document.getElementById('branchVal').value||FIXED_BRANCH,date:document.getElementById('entryDate').value,user:(document.getElementById('userName').value||'').trim()};}
+function fmtDraftTime(t){var m=String(t).match(/\d{4}-(\d\d)-(\d\d) (\d\d):(\d\d)/);return m?(m[1]+'/'+m[2]+' '+m[3]+':'+m[4]):String(t);}
+function renderDraftStatus(msg){
+  var st=document.getElementById('draftStatus'),btn=document.getElementById('draftLoadBtn');if(!st)return;
+  if(sharedDraft.has){st.className='draft-status has';st.textContent='📌 임시저장 있음 — '+(sharedDraft.savedBy||'')+' · '+fmtDraftTime(sharedDraft.updatedAt);btn.disabled=false;}
+  else{st.className='draft-status';st.textContent=msg||'이 날짜의 임시저장은 아직 없어요.';btn.disabled=true;}
+}
+function refreshSharedDraft(){
+  if(editMode)return;
+  var c=draftCtx();
+  if(!c.branch||!c.date){sharedDraft={has:false,updatedAt:'',savedBy:'',data:null};renderDraftStatus('기입일을 선택하면 임시저장 여부를 확인해요.');return;}
+  callAPI('getDraft',{branch:c.branch,entryDate:c.date}).then(function(res){
+    var now=draftCtx();if(now.branch!==c.branch||now.date!==c.date)return;
+    if(res&&res.success&&res.draft)sharedDraft={has:true,updatedAt:res.draft.updatedAt,savedBy:res.draft.savedBy,data:res.draft.data};
+    else sharedDraft={has:false,updatedAt:'',savedBy:'',data:null};
+    renderDraftStatus(res&&res.success===false?('임시저장 확인 실패: '+res.error):null);
+  }).catch(function(){renderDraftStatus('임시저장 확인에 실패했어요. 잠시 후 다시 시도해 주세요.');});
+}
+function applyFormValues(v,skipIds){
+  var n=0;
+  Object.keys(v).forEach(function(id){
+    if(id==='__staff'||skipIds.indexOf(id)>=0)return;
+    var val=v[id];if(val===''||val==='0'||val==null)return;   // 비어 있는 칸은 건드리지 않아 지금 입력한 값이 유지된다
+    var el=document.getElementById(id);if(!el||el.type==='file'||el.readOnly)return;
+    el.value=val;n++;try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}
+  });
+  try{
+    var st=JSON.parse(v.__staff||'[]');
+    if(st.length&&getStaffData().length===0){restoreStaffList(st);n+=st.length;}   // 지금 입력한 근무자가 없을 때만 채운다
+  }catch(e){}
+  calcNetSales();
+  return n;
+}
+function loadSharedDraft(){
+  if(!sharedDraft.has||!sharedDraft.data)return;
+  var n=applyFormValues(sharedDraft.data,['branchVal','userName','entryDate','totalSales']);
+  showToast('임시저장 내용을 채웠어요 ('+n+'칸). 금액을 확인하고 매출을 입력해 주세요.');
+}
+function saveSharedDraft(force){
+  if(editMode){showToast('수정 모드에서는 임시저장을 쓸 수 없어요.');return;}
+  var c=draftCtx();
+  if(!c.branch){showToast('지점을 확인해 주세요.');return;}
+  if(!c.date){showToast('기입일을 선택해 주세요.');return;}
+  if(!c.user){showToast('사용자명을 입력해 주세요. (누가 저장했는지 표시돼요)');return;}
+  showLoading('임시저장 중…');
+  saveWithRetry('saveDraft',{branch:c.branch,entryDate:c.date,savedBy:c.user,data:collectForm(),baseUpdatedAt:sharedDraft.updatedAt,force:!!force},'임시저장 중').then(function(res){
+    hideLoading();
+    if(res&&res.conflict){
+      if(res.savedBy===c.user){saveSharedDraft(true);return;}
+      if(confirm('다른 사람('+res.savedBy+', '+fmtDraftTime(res.updatedAt)+')이 먼저 임시저장했어요.\n\n[불러오기] 없이 저장하면 그 내용이 사라져요. 덮어쓸까요?'))saveSharedDraft(true);
+      else refreshSharedDraft();
+      return;
+    }
+    if(!res||!res.success){showToast('임시저장 실패: '+String((res&&res.error)||'').replace(/^LOCK_BUSY:\s*/,'')+' (입력 내용은 그대로 있어요)');return;}
+    sharedDraft={has:true,updatedAt:res.updatedAt,savedBy:res.savedBy,data:collectForm()};
+    renderDraftStatus();showToast('임시저장했어요. 마감 담당자가 불러올 수 있어요.');
+  }).catch(function(e){hideLoading();showToast('임시저장이 안 됐어요. 잠시 후 다시 눌러 주세요. ('+e.message+')');});
+}
+document.addEventListener('change',function(e){if(e.target&&(e.target.id==='entryDate'))refreshSharedDraft();});
+// ── 내 폰 임시 보관: 작성 중 앱이 닫히거나 저장이 실패해도 입력 내용이 남는다 ─────
+function localDraftKey(){return 'draft_sales';}
+var _draftT=null;
+function saveLocalDraft(){
+  try{
+    if(editMode)return;
+    var s1=document.getElementById('step1');if(!s1||s1.classList.contains('hidden'))return;
+    var v=collectForm();
+    var any=Object.keys(v).some(function(k){return k!=='entryDate'&&k!=='branchVal'&&k!=='userName'&&k!=='__staff'&&v[k]!==''&&v[k]!=='0';});
+    if(!any){localStorage.removeItem(localDraftKey());return;}
+    localStorage.setItem(localDraftKey(),JSON.stringify({t:Date.now(),v:v}));
+  }catch(e){}
+}
+document.addEventListener('input',function(){clearTimeout(_draftT);_draftT=setTimeout(saveLocalDraft,600);},true);
+function clearLocalDraft(){try{localStorage.removeItem(localDraftKey());}catch(e){}var b=document.getElementById('draftBanner');if(b)b.remove();}
+function checkLocalDraft(){
+  try{
+    var raw=localStorage.getItem(localDraftKey());if(!raw)return;
+    var d=JSON.parse(raw);if(!d||!d.v||Date.now()-d.t>36*3600*1000){localStorage.removeItem(localDraftKey());return;}
+    var t=new Date(d.t),hm=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
+    var bar=document.createElement('div');bar.id='draftBanner';
+    bar.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#222;color:#fff;border-radius:10px;padding:10px 12px;font-size:.85rem;box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+    bar.innerHTML='<span style="flex:1;min-width:150px">📝 작성하던 내용이 있어요 ('+hm+' 저장)</span><button type="button" id="draftYes" style="background:#fff;color:#222;border:0;border-radius:6px;padding:6px 10px;font-weight:700">불러오기</button><button type="button" id="draftNo" style="background:transparent;color:#fff;border:1px solid #fff;border-radius:6px;padding:6px 10px">지우기</button>';
+    document.body.appendChild(bar);
+    document.getElementById('draftYes').onclick=function(){
+      Object.keys(d.v).forEach(function(id){if(id==='branchVal'||id==='__staff')return;var el=document.getElementById(id);if(!el||el.type==='file'||el.readOnly)return;el.value=d.v[id];try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}});
+      try{var st=JSON.parse(d.v.__staff||'[]');if(st.length)restoreStaffList(st);}catch(e){}
+      calcNetSales();bar.remove();refreshSharedDraft();showToast('작성하던 내용을 불러왔어요. 확인 후 작성완료를 눌러 주세요.');
+    };
+    document.getElementById('draftNo').onclick=function(){clearLocalDraft();};
+  }catch(e){}
+}
+
 </script>
 </body>
 </html>
