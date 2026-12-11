@@ -99,6 +99,12 @@ textarea{resize:vertical;min-height:70px}
 .btn-submit{background:var(--accent2);color:#fff;border:1px solid #1a3352}
 .btn-secondary{background:var(--surface);color:var(--accent2);border:1px solid var(--accent2)}
 .btn-warn{background:#b85c00;color:#fff;border:1px solid #8a4200}
+.draft-status{padding:9px 12px;border-radius:8px;background:#f1ece1;color:#6b5d48;font-size:.88rem;line-height:1.4}
+.draft-status.has{background:#f6e7bd;border:1px solid #d8bd7a;color:#4a3a10;font-weight:600}
+.draft-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.draft-btns .btn{flex:1;min-width:140px;margin:0}
+.draft-btns .btn:disabled{opacity:.45}
+.draft-hint{font-size:.76rem;color:var(--muted);margin-top:8px;line-height:1.5}
 .help-btn{margin-top:10px;margin-left:6px;padding:6px 16px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:20px;font-family:var(--font-sans);font-size:.78rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .help-modal{display:none;position:fixed;inset:0;background:rgba(17,32,68,.55);z-index:1000;align-items:flex-end;justify-content:center}
 .help-modal.show{display:flex}
@@ -396,6 +402,18 @@ textarea{resize:vertical;min-height:70px}
     </div>
   </div>
 
+  <div class="card" id="draftCard">
+    <div class="card-header">💾 임시저장 (오픈 · 마감 공유)</div>
+    <div class="card-body">
+      <div class="draft-status" id="draftStatus">기입일을 선택하면 임시저장 여부를 확인해요.</div>
+      <div class="draft-btns">
+        <button type="button" class="btn btn-secondary" id="draftLoadBtn" onclick="loadSharedDraft()" disabled>📂 불러오기</button>
+        <button type="button" class="btn btn-secondary" onclick="saveSharedDraft()">💾 임시저장</button>
+      </div>
+      <div class="draft-hint">오전에 입고(발주)와 근무자만 입력해 임시저장해 두면, 마감 담당자가 <b>불러오기</b>로 이어서 매출만 입력해 제출할 수 있어요. 제출하면 임시저장은 자동으로 지워져요.</div>
+    </div>
+  </div>
+
   <div class="card">
     <div class="card-header">👥 근무자 현황</div>
     <div class="card-body">
@@ -617,7 +635,8 @@ textarea{resize:vertical;min-height:70px}
         <div id="myRecordsList"></div>
       </div>
       <div id="historyWrap" class="hidden mt-8">
-        <div class="section-title">최근 30건 기록</div>
+        <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>📋 지난 기록</span><select id="histMonth" onchange="loadHistory()" style="padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:.82rem;background:#fff"></select></div>
+        <div id="histNote" style="font-size:.72rem;color:var(--muted);margin:2px 0 8px">최근 5일 이내 기록만 수정할 수 있어요. 수정하면 이력이 남아요.</div>
         <div id="historyList"></div>
       </div>
 
@@ -694,6 +713,8 @@ window.onload=function(){
   document.getElementById('entryDate').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
   applyFixedBranch();
   addStaffRow();
+  refreshSharedDraft();
+  checkLocalDraft();
 };
 
 // ── 지점 선택 ─────────────────────────────────────────────
@@ -821,7 +842,7 @@ function submitStep1(){
   showLoading(editMode ? '수정 중…' : '누적 데이터 불러오는 중…');
 
   if (editMode) {
-    saveWithRetry('updateRecord', { recordId: editRecordId, data: state.todayData }, '수정 중')
+    saveWithRetry('updateRecord', { recordId: editRecordId, data: state.todayData, editor: editorName||state.userName }, '수정 중')
       .then(function(res){
         hideLoading();
         if(!res.success){showToast('수정 오류: '+res.error);return;}
@@ -829,9 +850,10 @@ function submitStep1(){
         state.accumulated = res.accumulated;
         editMode = false;
         editRecordId = null;
+        endEditCtx(true);
         document.getElementById('editModeBanner').classList.add('hidden');
-        showToast('수정됐어요! ✅');
-        refreshMyRecords();
+        showToast('수정됐어요! ✅ (수정 이력이 남았어요)');
+        refreshMyRecords();refreshHistory();
         renderStep3();
         goStep(3);
       })
@@ -847,6 +869,7 @@ function submitStep1(){
       if(!res.success){showToast('오류: '+res.error);return;}
       state.recordId=res.recordId;
       state.accumulated=res.accumulated;
+      clearLocalDraft();sharedDraft={has:false,updatedAt:'',savedBy:'',data:null};
       renderStep2();
       goStep(2);
     })
@@ -1129,29 +1152,63 @@ function closeImgSaveModal(){
 }
 
 // ── 히스토리 ──────────────────────────────────────────────
-var historyVisible=false;
+// ── 히스토리 (월별 · 최근 5일 이내 수정) ─────────────────────
+var historyVisible=false,historyCache=[],histEditDays=5;
+function histMonthInit(){
+  var sel=document.getElementById('histMonth');if(sel.options.length)return;
+  var d=new Date();d.setDate(1);
+  for(var i=0;i<6;i++){var v=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);var o=document.createElement('option');o.value=v;o.textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월';sel.appendChild(o);d.setMonth(d.getMonth()-1);}
+}
+function loadHistory(thenShow){
+  var wrap=document.getElementById('historyWrap');
+  histMonthInit();
+  showLoading('기록 불러오는 중…');
+  callAPI('getHistory',{branch:state.branch,month:document.getElementById('histMonth').value})
+    .then(function(res){
+      hideLoading();
+      if(!res.success){showToast('오류: '+res.error);return;}
+      if(res.editDays)histEditDays=res.editDays;
+      renderHistory(res.rows);
+      if(thenShow){wrap.classList.remove('hidden');historyVisible=true;}
+    })
+    .catch(function(e){hideLoading();showToast('오류: '+e.message);});
+}
 function toggleHistory(){
   var wrap=document.getElementById('historyWrap');
-  if(!historyVisible){
-    showLoading('히스토리 불러오는 중…');
-    callAPI('getHistory',{branch:state.branch})
-      .then(function(res){
-        hideLoading();
-        if(!res.success){showToast('오류: '+res.error);return;}
-        renderHistory(res.rows);
-        wrap.classList.remove('hidden');
-        historyVisible=true;
-      })
-      .catch(function(e){hideLoading();showToast('오류: '+e.message);});
-  }else{wrap.classList.add('hidden');historyVisible=false;}
+  if(!historyVisible)loadHistory(true);
+  else{wrap.classList.add('hidden');historyVisible=false;}
 }
+function refreshHistory(){if(historyVisible)loadHistory(false);}
 function renderHistory(rows){
   var el=document.getElementById('historyList');
-  if(!rows||rows.length===0){el.innerHTML='<p style="color:var(--muted);font-size:.82rem;text-align:center;padding:20px 0">기록이 없습니다.</p>';return;}
-  el.innerHTML=rows.map(function(r){
+  document.getElementById('histNote').textContent='최근 '+histEditDays+'일 이내 기록만 수정할 수 있어요. 수정하면 이력이 남아요.';
+  historyCache=rows||[];
+  if(historyCache.length===0){el.innerHTML='<p style="color:var(--muted);font-size:.82rem;text-align:center;padding:20px 0">기록이 없습니다.</p>';return;}
+  el.innerHTML=historyCache.map(function(r,idx){
     var rate=r.netSales>0?((r.dailyOrderTotal/r.netSales)*100).toFixed(1)+'%':'—';
-    return '<div class="history-item"><div class="hi-date">'+r.entryDate+' · '+r.userName+'</div><div class="hi-sales">'+fmtWon(r.totalSales)+'</div><div class="hi-cost">당일 원가율 '+rate+' | 발주합계 '+fmtWon(r.dailyOrderTotal)+'</div>'+(r.note?'<div style="font-size:.72rem;color:var(--muted);margin-top:4px">📌 '+r.note+'</div>':'')+'</div>';
+    return '<div class="history-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="hi-date">'+esc(r.entryDate)+' · '+esc(r.userName)+'</div>'+(r.editable?'<button class="btn-edit-sm" onclick="startEditHistory('+idx+')">수정</button>':'<span style="font-size:.7rem;color:var(--muted)">🔒 기간 지남</span>')+'</div><div class="hi-sales">'+fmtWon(r.totalSales)+'</div><div class="hi-cost">당일 원가율 '+rate+' | 발주합계 '+fmtWon(r.dailyOrderTotal)+'</div>'+(r.note?'<div style="font-size:.72rem;color:var(--muted);margin-top:4px">📌 '+esc(r.note)+'</div>':'')+'</div>';
   }).join('');
+}
+var editorName=null,editCtx=null;
+function startEditHistory(idx){
+  var h=historyCache[idx];
+  if(!h||!h.editable){showToast('수정 가능 기간이 지난 기록이에요.');return;}
+  if(!state.userName){showToast('사용자명을 먼저 입력해 주세요.');return;}
+  if(!confirm(h.entryDate+' · '+h.userName+' 님이 작성한 기록을 수정할까요?\n수정하면 수정자('+state.userName+')와 변경 내용이 이력에 남아요.'))return;
+  showLoading('기록 불러오는 중…');
+  callAPI('getRecord',{recordId:h.recordId}).then(function(res){
+    hideLoading();
+    if(!res.success){showToast('오류: '+res.error);return;}
+    var r=res.record;
+    if(!r.editable){showToast('수정 가능 기간이 지난 기록이에요.');return;}
+    editorName=state.userName;editCtx={date:state.entryDate,user:state.userName};
+    state.userName=r.userName;state.entryDate=r.entryDate;
+    startEdit(r);
+  }).catch(function(e){hideLoading();showToast('오류: '+e.message);});
+}
+function endEditCtx(keepDate){
+  if(editCtx){state.userName=editorName||editCtx.user;if(!keepDate)state.entryDate=editCtx.date;}
+  editorName=null;editCtx=null;
 }
 
 
@@ -1231,7 +1288,7 @@ function renderMyRecords(rows) {
 function deleteRecord(recordId) {
   if (!confirm('이 기록을 삭제하시겠어요?')) return;
   showLoading('삭제 중…');
-  callAPI('deleteByRecordId', { recordId: recordId })
+  callAPI('deleteByRecordId', { recordId: recordId, editor: state.userName })
     .then(function(res) {
       hideLoading();
       if (!res.success) { showToast('삭제 오류: '+res.error); return; }
@@ -1325,6 +1382,7 @@ function selectBranchByName(name) {
 function cancelEdit() {
   editMode = false;
   editRecordId = null;
+  endEditCtx(false);
   document.getElementById('editModeBanner').classList.add('hidden');
   goStep(3);
 }
@@ -1343,7 +1401,8 @@ function resetApp(){
   ['totalSales','userName'].concat(SALES_IDS,DISCOUNTS.map(function(x){return x[1];}),VENDOR_KEYS).forEach(function(id){document.getElementById(id).value='';});
   document.getElementById('netSalesDisplay').textContent='0원';var pr=document.getElementById('posRef');if(pr)pr.classList.add('hidden');
   document.getElementById('discTotalDisplay').textContent='0원';
-  document.getElementById('totalSalesDisplay').textContent='0원';
+  document.getElementById('totalSalesDisplay').textContent='0원';var gd=document.getElementById('grossDisplay');if(gd)gd.textContent='0원';
+  endEditCtx(false);
   document.getElementById('noteInput').value='';
   document.getElementById('branchVal').value='';
   document.querySelectorAll('.branch-btn').forEach(function(b){b.classList.remove('selected');});
@@ -1353,6 +1412,7 @@ function resetApp(){
   document.getElementById('entryDate').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
   applyFixedBranch();
   goStep(1);
+  refreshSharedDraft();
 }
 
 
@@ -1476,7 +1536,7 @@ function applySales(){
 
 // ── API ───────────────────────────────────────────────────
 // 서버 호출: 새 매출 기준(v2)으로 환산된 값을 받는다. 주소가 길면 POST 로 보낸다(구글이 긴 주소를 거절하면 무한 로딩처럼 보임)
-var APP_VER='GG-2026-12-11-v1';
+var APP_VER='GG-2026-12-11-v2';
 function callAPI(action,params,ms){
   var url=new URL(API_URL);
   url.searchParams.set('action',action);
@@ -1603,6 +1663,106 @@ function showLoading(txt){document.getElementById('loadingText').textContent=txt
   var hb=document.getElementById('loadingHelp');hb.style.display='none';clearTimeout(_loadTimer);_loadTimer=setTimeout(function(){hb.style.display='inline-block';},15000);}
 function hideLoading(){document.getElementById('loading').classList.remove('show');clearTimeout(_loadTimer);document.getElementById('loadingHelp').style.display='none';}
 function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2800);}
+// ── 임시저장(공유): 오픈 담당이 입고·근무자를 저장 → 마감 담당이 불러와서 이어서 작성 ─────
+var sharedDraft={has:false,updatedAt:'',savedBy:'',data:null};
+function collectForm(){
+  var s1=document.getElementById('step1'),v={};
+  s1.querySelectorAll('input,textarea').forEach(function(e){if(e.id&&e.type!=='file')v[e.id]=e.value;});
+  try{v.__staff=JSON.stringify(getStaffData());}catch(e){}
+  return v;
+}
+function draftCtx(){return {branch:document.getElementById('branchVal').value||FIXED_BRANCH,date:document.getElementById('entryDate').value,user:(document.getElementById('userName').value||'').trim()};}
+function fmtDraftTime(t){var m=String(t).match(/\d{4}-(\d\d)-(\d\d) (\d\d):(\d\d)/);return m?(m[1]+'/'+m[2]+' '+m[3]+':'+m[4]):String(t);}
+function renderDraftStatus(msg){
+  var st=document.getElementById('draftStatus'),btn=document.getElementById('draftLoadBtn');if(!st)return;
+  if(sharedDraft.has){st.className='draft-status has';st.textContent='📌 임시저장 있음 — '+(sharedDraft.savedBy||'')+' · '+fmtDraftTime(sharedDraft.updatedAt);btn.disabled=false;}
+  else{st.className='draft-status';st.textContent=msg||'이 날짜의 임시저장은 아직 없어요.';btn.disabled=true;}
+}
+function refreshSharedDraft(){
+  if(editMode)return;
+  var c=draftCtx();
+  if(!c.branch||!c.date){sharedDraft={has:false,updatedAt:'',savedBy:'',data:null};renderDraftStatus('기입일을 선택하면 임시저장 여부를 확인해요.');return;}
+  callAPI('getDraft',{branch:c.branch,entryDate:c.date}).then(function(res){
+    var now=draftCtx();if(now.branch!==c.branch||now.date!==c.date)return;
+    if(res&&res.success&&res.draft)sharedDraft={has:true,updatedAt:res.draft.updatedAt,savedBy:res.draft.savedBy,data:res.draft.data};
+    else sharedDraft={has:false,updatedAt:'',savedBy:'',data:null};
+    renderDraftStatus(res&&res.success===false?('임시저장 확인 실패: '+res.error):null);
+  }).catch(function(){renderDraftStatus('임시저장 확인에 실패했어요. 잠시 후 다시 시도해 주세요.');});
+}
+function applyFormValues(v,skipIds){
+  var n=0;
+  Object.keys(v).forEach(function(id){
+    if(id==='__staff'||skipIds.indexOf(id)>=0)return;
+    var val=v[id];if(val===''||val==='0'||val==null)return;   // 비어 있는 칸은 건드리지 않아 지금 입력한 값이 유지된다
+    var el=document.getElementById(id);if(!el||el.type==='file'||el.readOnly)return;
+    el.value=val;n++;try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}
+  });
+  try{
+    var st=JSON.parse(v.__staff||'[]');
+    if(st.length&&getStaffData().length===0){restoreStaffList(st);n+=st.length;}   // 지금 입력한 근무자가 없을 때만 채운다
+  }catch(e){}
+  calcNetSales();
+  return n;
+}
+function loadSharedDraft(){
+  if(!sharedDraft.has||!sharedDraft.data)return;
+  var n=applyFormValues(sharedDraft.data,['branchVal','userName','entryDate','totalSales']);
+  showToast('임시저장 내용을 채웠어요 ('+n+'칸). 금액을 확인하고 매출을 입력해 주세요.');
+}
+function saveSharedDraft(force){
+  if(editMode){showToast('수정 모드에서는 임시저장을 쓸 수 없어요.');return;}
+  var c=draftCtx();
+  if(!c.branch){showToast('지점을 확인해 주세요.');return;}
+  if(!c.date){showToast('기입일을 선택해 주세요.');return;}
+  if(!c.user){showToast('사용자명을 입력해 주세요. (누가 저장했는지 표시돼요)');return;}
+  showLoading('임시저장 중…');
+  saveWithRetry('saveDraft',{branch:c.branch,entryDate:c.date,savedBy:c.user,data:collectForm(),baseUpdatedAt:sharedDraft.updatedAt,force:!!force},'임시저장 중').then(function(res){
+    hideLoading();
+    if(res&&res.conflict){
+      if(res.savedBy===c.user){saveSharedDraft(true);return;}
+      if(confirm('다른 사람('+res.savedBy+', '+fmtDraftTime(res.updatedAt)+')이 먼저 임시저장했어요.\n\n[불러오기] 없이 저장하면 그 내용이 사라져요. 덮어쓸까요?'))saveSharedDraft(true);
+      else refreshSharedDraft();
+      return;
+    }
+    if(!res||!res.success){showToast('임시저장 실패: '+String((res&&res.error)||'').replace(/^LOCK_BUSY:\s*/,'')+' (입력 내용은 그대로 있어요)');return;}
+    sharedDraft={has:true,updatedAt:res.updatedAt,savedBy:res.savedBy,data:collectForm()};
+    renderDraftStatus();showToast('임시저장했어요. 마감 담당자가 불러올 수 있어요.');
+  }).catch(function(e){hideLoading();showToast('임시저장이 안 됐어요. 잠시 후 다시 눌러 주세요. ('+e.message+')');});
+}
+document.addEventListener('change',function(e){if(e.target&&(e.target.id==='entryDate'))refreshSharedDraft();});
+// ── 내 폰 임시 보관: 작성 중 앱이 닫히거나 저장이 실패해도 입력 내용이 남는다 ─────
+function localDraftKey(){return 'draft_gyeonggi';}
+var _draftT=null;
+function saveLocalDraft(){
+  try{
+    if(editMode)return;
+    var s1=document.getElementById('step1');if(!s1||s1.classList.contains('hidden'))return;
+    var v=collectForm();
+    var any=Object.keys(v).some(function(k){return k!=='entryDate'&&k!=='branchVal'&&k!=='userName'&&k!=='__staff'&&v[k]!==''&&v[k]!=='0';});
+    if(!any){localStorage.removeItem(localDraftKey());return;}
+    localStorage.setItem(localDraftKey(),JSON.stringify({t:Date.now(),v:v}));
+  }catch(e){}
+}
+document.addEventListener('input',function(){clearTimeout(_draftT);_draftT=setTimeout(saveLocalDraft,600);},true);
+function clearLocalDraft(){try{localStorage.removeItem(localDraftKey());}catch(e){}var b=document.getElementById('draftBanner');if(b)b.remove();}
+function checkLocalDraft(){
+  try{
+    var raw=localStorage.getItem(localDraftKey());if(!raw)return;
+    var d=JSON.parse(raw);if(!d||!d.v||Date.now()-d.t>36*3600*1000){localStorage.removeItem(localDraftKey());return;}
+    var t=new Date(d.t),hm=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
+    var bar=document.createElement('div');bar.id='draftBanner';
+    bar.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#222;color:#fff;border-radius:10px;padding:10px 12px;font-size:.85rem;box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+    bar.innerHTML='<span style="flex:1;min-width:150px">📝 작성하던 내용이 있어요 ('+hm+' 저장)</span><button type="button" id="draftYes" style="background:#fff;color:#222;border:0;border-radius:6px;padding:6px 10px;font-weight:700">불러오기</button><button type="button" id="draftNo" style="background:transparent;color:#fff;border:1px solid #fff;border-radius:6px;padding:6px 10px">지우기</button>';
+    document.body.appendChild(bar);
+    document.getElementById('draftYes').onclick=function(){
+      Object.keys(d.v).forEach(function(id){if(id==='branchVal'||id==='__staff')return;var el=document.getElementById(id);if(!el||el.type==='file'||el.readOnly)return;el.value=d.v[id];try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}});
+      try{var st=JSON.parse(d.v.__staff||'[]');if(st.length)restoreStaffList(st);}catch(e){}
+      calcNetSales();bar.remove();refreshSharedDraft();showToast('작성하던 내용을 불러왔어요. 확인 후 작성완료를 눌러 주세요.');
+    };
+    document.getElementById('draftNo').onclick=function(){clearLocalDraft();};
+  }catch(e){}
+}
+
 </script>
 </body>
 </html>
