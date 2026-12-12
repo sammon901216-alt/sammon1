@@ -410,20 +410,11 @@ textarea{resize:vertical;min-height:70px}
         <button type="button" class="btn btn-secondary" id="draftLoadBtn" onclick="loadSharedDraft()" disabled>📂 불러오기</button>
         <button type="button" class="btn btn-secondary" onclick="saveSharedDraft()">💾 임시저장</button>
       </div>
-      <div class="draft-hint">오전에 입고(발주)와 근무자만 입력해 임시저장해 두면, 마감 담당자가 <b>불러오기</b>로 이어서 매출만 입력해 제출할 수 있어요. 제출하면 임시저장은 자동으로 지워져요.</div>
+      <div class="draft-hint">오전에 입고(발주)만 입력해 임시저장해 두면, 마감 담당자가 <b>불러오기</b>로 이어서 매출만 입력해 제출할 수 있어요. 제출하면 임시저장은 자동으로 지워져요.</div>
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-header">👥 근무자 현황</div>
-    <div class="card-body">
-      <div class="staff-col-labels">
-        <span>이름</span><span style="text-align:center">직무(FOH/BOH/PT)</span><span style="text-align:center">근무상태</span>
-      </div>
-      <div class="staff-list" id="staffList"></div>
-      <button class="add-staff-btn" onclick="addStaffRow()">＋ 근무자 추가</button>
-    </div>
-  </div>
+  <div id="staffList" style="display:none"></div>
 
   <div class="card">
     <div class="card-header">📈 매출 현황</div>
@@ -540,11 +531,7 @@ textarea{resize:vertical;min-height:70px}
     </div>
   </div>
 
-  <!-- 인력 보고 -->
-  <div class="card">
-    <div class="card-header">👥 인력 보고</div>
-    <div class="card-body" id="chk-staff"></div>
-  </div>
+  <div id="chk-staff" style="display:none"></div>
 
   <!-- 특이사항 확인 -->
   <div class="card">
@@ -833,7 +820,6 @@ function submitStep1(){
     netSales:totalSalesNum,                 // 순매출 = 결제 합계
     v2:true,
     note:document.getElementById('noteInput').value.trim(),
-    staffList:getStaffData(),
   };
   Object.keys(disc).forEach(function(k){state.todayData[k]=disc[k];});
   SALES_IDS.forEach(function(k){state.todayData[k]=Number(document.getElementById(k).value)||0;});
@@ -1446,6 +1432,7 @@ function resetApp(){
   historyVisible=false;
   var t=new Date();
   document.getElementById('entryDate').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  lastAutoDate=document.getElementById('entryDate').value;autoDateInit=true;
   applyFixedBranch();
   goStep(1);
   refreshSharedDraft();
@@ -1572,7 +1559,7 @@ function applySales(){
 
 // ── API ───────────────────────────────────────────────────
 // 서버 호출: 새 매출 기준(v2)으로 환산된 값을 받는다. 주소가 길면 POST 로 보낸다(구글이 긴 주소를 거절하면 무한 로딩처럼 보임)
-var APP_VER='GG-2026-12-11-v2';
+var APP_VER='GG-2026-12-12-v4';
 function callAPI(action,params,ms){
   var url=new URL(API_URL);
   url.searchParams.set('action',action);
@@ -1699,7 +1686,7 @@ function showLoading(txt){document.getElementById('loadingText').textContent=txt
   var hb=document.getElementById('loadingHelp');hb.style.display='none';clearTimeout(_loadTimer);_loadTimer=setTimeout(function(){hb.style.display='inline-block';},15000);}
 function hideLoading(){document.getElementById('loading').classList.remove('show');clearTimeout(_loadTimer);document.getElementById('loadingHelp').style.display='none';}
 function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2800);}
-// ── 임시저장(공유): 오픈 담당이 입고·근무자를 저장 → 마감 담당이 불러와서 이어서 작성 ─────
+// ── 임시저장(공유): 오픈 담당이 입고를 저장 → 마감 담당이 불러와서 이어서 작성 ─────
 var sharedDraft={has:false,updatedAt:'',savedBy:'',data:null};
 function collectForm(){
   var s1=document.getElementById('step1'),v={};
@@ -1711,13 +1698,17 @@ function draftCtx(){return {branch:document.getElementById('branchVal').value||F
 function fmtDraftTime(t){var m=String(t).match(/\d{4}-(\d\d)-(\d\d) (\d\d):(\d\d)/);return m?(m[1]+'/'+m[2]+' '+m[3]+':'+m[4]):String(t);}
 function renderDraftStatus(msg){
   var st=document.getElementById('draftStatus'),btn=document.getElementById('draftLoadBtn');if(!st)return;
-  if(sharedDraft.has){st.className='draft-status has';st.textContent='📌 임시저장 있음 — '+(sharedDraft.savedBy||'')+' · '+fmtDraftTime(sharedDraft.updatedAt);btn.disabled=false;}
-  else{st.className='draft-status';st.textContent=msg||'이 날짜의 임시저장은 아직 없어요.';btn.disabled=true;}
+  var c=draftCtx(),basis=(c.branch&&c.date)?'\n확인 기준: '+c.branch+' · '+c.date+' (다른 폰과 같아야 해요)':'';
+  if(sharedDraft.has){st.className='draft-status has';st.textContent='📌 임시저장 있음 — '+(sharedDraft.savedBy||'')+' · '+fmtDraftTime(sharedDraft.updatedAt)+basis;}
+  else{st.className='draft-status';st.textContent=(msg||'이 날짜의 임시저장은 아직 없어요.')+basis;}
+  st.style.whiteSpace='pre-line';btn.disabled=false;
 }
 function refreshSharedDraft(){
+  if(!autoDateInit){autoDateInit=true;var _e=document.getElementById('entryDate');if(_e&&_e.value)lastAutoDate=_e.value;}
   if(editMode)return;
   var c=draftCtx();
   if(!c.branch||!c.date){sharedDraft={has:false,updatedAt:'',savedBy:'',data:null};renderDraftStatus('기입일을 선택하면 임시저장 여부를 확인해요.');return;}
+  var _k=c.branch+'|'+c.date;if(_k===_rdKey&&Date.now()-_rdAt<4000)return;_rdKey=_k;_rdAt=Date.now();
   callAPI('getDraft',{branch:c.branch,entryDate:c.date}).then(function(res){
     var now=draftCtx();if(now.branch!==c.branch||now.date!==c.date)return;
     if(res&&res.success&&res.draft)sharedDraft={has:true,updatedAt:res.draft.updatedAt,savedBy:res.draft.savedBy,data:res.draft.data};
@@ -1740,10 +1731,21 @@ function applyFormValues(v,skipIds){
   calcNetSales();
   return n;
 }
-function loadSharedDraft(){
-  if(!sharedDraft.has||!sharedDraft.data)return;
-  var n=applyFormValues(sharedDraft.data,['branchVal','userName','entryDate','totalSales']);
+function applyDraftData(v){
+  var n=applyFormValues(v,['branchVal','userName','entryDate','totalSales']);
   showToast('임시저장 내용을 채웠어요 ('+n+'칸). 금액을 확인하고 매출을 입력해 주세요.');
+}
+// 누를 때마다 서버에서 최신 내용을 다시 받아온다 (다른 폰이 방금 저장한 것도 바로 보이게)
+function loadSharedDraft(){
+  var c=draftCtx();
+  if(!c.branch||!c.date){showToast('지점과 기입일을 먼저 선택해 주세요.');return;}
+  showLoading('임시저장 확인 중…');
+  callAPI('getDraft',{branch:c.branch,entryDate:c.date}).then(function(res){
+    hideLoading();
+    if(!res||res.success===false){showToast('확인 실패: '+String((res&&res.error)||'').replace(/^LOCK_BUSY:\s*/,'')+' (잠시 후 다시 눌러 주세요)');return;}
+    if(res.draft){sharedDraft={has:true,updatedAt:res.draft.updatedAt,savedBy:res.draft.savedBy,data:res.draft.data};renderDraftStatus();applyDraftData(res.draft.data||{});}
+    else{sharedDraft={has:false,updatedAt:'',savedBy:'',data:null};renderDraftStatus();showToast('임시저장이 없어요. 지점·기입일이 저장한 폰과 같은지 확인해 주세요. ('+c.branch+' · '+c.date+')');}
+  }).catch(function(e){hideLoading();showToast('확인이 안 됐어요. 잠시 후 다시 눌러 주세요. ('+e.message+')');});
 }
 function saveSharedDraft(force){
   if(editMode){showToast('수정 모드에서는 임시저장을 쓸 수 없어요.');return;}
@@ -1765,7 +1767,20 @@ function saveSharedDraft(force){
     renderDraftStatus();showToast('임시저장했어요. 마감 담당자가 불러올 수 있어요.');
   }).catch(function(e){hideLoading();showToast('임시저장이 안 됐어요. 잠시 후 다시 눌러 주세요. ('+e.message+')');});
 }
-document.addEventListener('change',function(e){if(e.target&&(e.target.id==='entryDate'))refreshSharedDraft();});
+var lastAutoDate='',autoDateInit=false,_rdKey='',_rdAt=0;
+function todayStr(){var t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
+document.addEventListener('change',function(e){if(e.target&&(e.target.id==='entryDate')){lastAutoDate='';autoDateInit=true;refreshSharedDraft();}});   // 직접 고른 날짜는 자동 갱신하지 않는다
+function formHasInput(){var v=collectForm();return Object.keys(v).some(function(k){return k!=='entryDate'&&k!=='branchVal'&&k!=='userName'&&k!=='__staff'&&v[k]!==''&&v[k]!=='0';});}
+// 홈 화면 앱은 며칠씩 켜져 있을 수 있다: 다시 열면 오늘 날짜로 바꾸고 임시저장을 새로 확인한다
+function onAppVisible(){
+  if(document.hidden||editMode)return;
+  var s1=document.getElementById('step1');if(!s1||s1.classList.contains('hidden'))return;
+  var el=document.getElementById('entryDate'),t=todayStr();
+  if(el&&lastAutoDate&&el.value===lastAutoDate&&t!==lastAutoDate&&!formHasInput()){el.value=t;lastAutoDate=t;}
+  refreshSharedDraft();
+}
+document.addEventListener('visibilitychange',onAppVisible);window.addEventListener('focus',onAppVisible);window.addEventListener('pageshow',onAppVisible);
+setInterval(function(){if(!document.hidden)refreshSharedDraft();},300000);   // 5분마다 (서버 부담 최소화)
 // ── 내 폰 임시 보관: 작성 중 앱이 닫히거나 저장이 실패해도 입력 내용이 남는다 ─────
 function localDraftKey(){return 'draft_gyeonggi';}
 var _draftT=null;
@@ -1799,6 +1814,12 @@ function checkLocalDraft(){
   }catch(e){}
 }
 
+// ── 근무자 입력 기능 제거: 인력 관리는 별도 앱(OPS)에서 하므로 이 앱에서는 받지 않는다 ──
+function addStaffRow(){}
+function removeStaffRow(){}
+function onRoleChange(){}
+function restoreStaffList(){}
+function getStaffData(){return [];}
 </script>
 </body>
 </html>
